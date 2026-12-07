@@ -5,6 +5,7 @@ import { PublicRoute } from '@/components/PublicRoute'
 import { Login } from '@/features/auth/Login'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Dashboard } from '@/features/dashboard/Dashboard'
+import { ProductsList } from '@/features/products/ProductsList'
 import { useAuthStore } from '@/store/authStore'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -36,6 +37,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
             <Route path="/" element={<Dashboard />} />
+            <Route path="/products" element={<ProductsList />} />
           </Route>
         </Route>
 
