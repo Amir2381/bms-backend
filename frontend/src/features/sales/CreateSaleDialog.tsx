@@ -2,13 +2,13 @@ import { useEffect, useMemo } from 'react'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import axios from 'axios'
 import { toast } from 'sonner'
 import { Plus, Trash2 } from 'lucide-react'
 import { useCreateSale } from '@/hooks/useSales'
 import { useGetProducts } from '@/hooks/useProducts'
 import { useGetCustomers } from '@/hooks/useCustomers'
 import { useAuthStore } from '@/store/authStore'
+import { getApiErrorMessage } from '@/utils/error'
 import {
     Dialog,
     DialogContent,
@@ -58,20 +58,6 @@ type CreateSaleFormValues = z.infer<typeof createSaleSchema>
 interface CreateSaleDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
-}
-
-const getSaleErrorMessage = (error: unknown): string => {
-    if (axios.isAxiosError(error)) {
-        const data = error.response?.data as
-            | { error?: string; detail?: string | Array<{ msg?: string }> }
-            | undefined
-        if (typeof data?.error === 'string') return data.error
-        if (typeof data?.detail === 'string') return data.detail
-        if (Array.isArray(data?.detail) && data.detail[0]?.msg) {
-            return data.detail[0].msg
-        }
-    }
-    return 'خطا در ثبت فاکتور فروش'
 }
 
 export const CreateSaleDialog = ({
@@ -143,7 +129,7 @@ export const CreateSaleDialog = ({
             toast.success('فاکتور فروش با موفقیت ثبت شد')
             onOpenChange(false)
         } catch (error) {
-            toast.error(getSaleErrorMessage(error))
+            toast.error(getApiErrorMessage(error, 'خطا در ثبت فاکتور فروش'))
         }
     }
 

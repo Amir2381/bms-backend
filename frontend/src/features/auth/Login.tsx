@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import api from '@/services/api'
 import { useAuthStore } from '@/store/authStore'
+import { getApiErrorMessage } from '@/utils/error'
 import { toast } from 'sonner'
 
 export const Login = () => {
@@ -25,7 +26,7 @@ export const Login = () => {
             params.append('password', password)
 
             const response = await api.post('/auth/login', params, {
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             })
 
             localStorage.setItem('access_token', response.data.access_token)
@@ -35,17 +36,8 @@ export const Login = () => {
 
             toast.success('با موفقیت وارد شدید')
             navigate('/')
-        } catch (err: any) {
-            console.error("Login Error:", err)
-            if (err.response) {
-                const detail = err.response.data?.detail
-                const message = typeof detail === 'string' ? detail : JSON.stringify(detail)
-                toast.error(`خطای سرور (${err.response.status}): ${message || 'اطلاعات نامعتبر است'}`)
-            } else if (err.request) {
-                toast.error('خطای شبکه: سرور بک‌اند در دسترس نیست')
-            } else {
-                toast.error(`خطا: ${err.message}`)
-            }
+        } catch (error) {
+            toast.error(getApiErrorMessage(error, 'اطلاعات ورود نامعتبر است'))
         } finally {
             setLoading(false)
         }

@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react'
 import {
     useReactTable,
     getCoreRowModel,
-    flexRender,
     createColumnHelper,
 } from '@tanstack/react-table'
-import { AlertCircle, Eye, Plus } from 'lucide-react'
+import { Eye, Plus } from 'lucide-react'
 import { useGetSales } from '@/hooks/useSales'
 import { SaleResponse } from '@/types/sale'
 import { CreateSaleDialog } from './CreateSaleDialog'
+import { DataTable } from '@/components/DataTable'
 import {
     Table,
     TableBody,
@@ -25,7 +25,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 
 const columnHelper = createColumnHelper<SaleResponse>()
 
@@ -126,76 +125,14 @@ export const SalesList = () => {
                 </Button>
             </div>
 
-            <div className="rounded-md border bg-white shadow-sm">
-                <Table>
-                    <TableHeader className="bg-slate-50">
-                        {table.getHeaderGroups().map((headerGroup) => (
-                            <TableRow key={headerGroup.id}>
-                                {headerGroup.headers.map((header) => (
-                                    <TableHead
-                                        key={header.id}
-                                        className="text-right font-semibold text-slate-700"
-                                    >
-                                        {header.isPlaceholder
-                                            ? null
-                                            : flexRender(
-                                                header.column.columnDef.header,
-                                                header.getContext()
-                                            )}
-                                    </TableHead>
-                                ))}
-                            </TableRow>
-                        ))}
-                    </TableHeader>
-                    <TableBody>
-                        {isLoading ? (
-                            [...Array(5)].map((_, i) => (
-                                <TableRow key={i}>
-                                    {columns.map((_, j) => (
-                                        <TableCell key={j}>
-                                            <Skeleton className="h-6 w-full" />
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            ))
-                        ) : isError ? (
-                            <TableRow>
-                                <TableCell
-                                    colSpan={columns.length}
-                                    className="h-24 text-center text-red-500"
-                                >
-                                    <div className="flex flex-col items-center justify-center gap-2">
-                                        <AlertCircle className="h-6 w-6" />
-                                        <span>خطا در دریافت لیست فروش‌ها.</span>
-                                    </div>
-                                </TableCell>
-                            </TableRow>
-                        ) : table.getRowModel().rows.length ? (
-                            table.getRowModel().rows.map((row) => (
-                                <TableRow key={row.id}>
-                                    {row.getVisibleCells().map((cell) => (
-                                        <TableCell key={cell.id}>
-                                            {flexRender(
-                                                cell.column.columnDef.cell,
-                                                cell.getContext()
-                                            )}
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            ))
-                        ) : (
-                            <TableRow>
-                                <TableCell
-                                    colSpan={columns.length}
-                                    className="h-24 text-center text-muted-foreground"
-                                >
-                                    هیچ فاکتور فروشی ثبت نشده است.
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
+            <DataTable
+                table={table}
+                columnsCount={columns.length}
+                isLoading={isLoading}
+                isError={isError}
+                errorMessage="خطا در دریافت لیست فروش‌ها."
+                emptyMessage="هیچ فاکتور فروشی ثبت نشده است."
+            />
 
             <CreateSaleDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
 

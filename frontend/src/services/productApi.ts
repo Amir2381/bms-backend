@@ -1,6 +1,6 @@
 import api from './api'
-import { ProductCreate, ProductResponse, GetProductsParams } from '../types/product'
-import { PaginatedResponse } from '../types/common'
+import { ProductCreate, ProductResponse, GetProductsParams } from '@/types/product'
+import { PaginatedResponse } from '@/types/common'
 
 export const productApi = {
     getProducts: async (params?: GetProductsParams) => {
@@ -21,5 +21,5 @@ export const productApi = {
     deleteProduct: async (id: number) => {
         const response = await api.delete<{ message: string }>(`/products/${id}`)
         return response.data
-    }
+    },
 }

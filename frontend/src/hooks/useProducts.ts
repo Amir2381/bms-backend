@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { productApi } from '../services/productApi'
-import { ProductCreate, GetProductsParams } from '../types/product'
+import { productApi } from '@/services/productApi'
+import { ProductCreate, GetProductsParams } from '@/types/product'
 
 export const useGetProducts = (params?: GetProductsParams) => {
     return useQuery({
@@ -28,6 +28,7 @@ export const useUpdateProduct = () => {
             productApi.updateProduct(id, product),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['products'] })
+            queryClient.invalidateQueries({ queryKey: ['dashboard'] })
         },
     })
 }
@@ -39,6 +40,7 @@ export const useDeleteProduct = () => {
         mutationFn: (id: number) => productApi.deleteProduct(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['products'] })
+            queryClient.invalidateQueries({ queryKey: ['dashboard'] })
         },
     })
 }

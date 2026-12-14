@@ -34,7 +34,7 @@ export const useAuthStore = create<AuthState>((set) => ({
             } else {
                 set({ isInitialized: true })
             }
-        } catch (error) {
+        } catch {
             localStorage.removeItem('access_token')
             localStorage.removeItem('refresh_token')
             set({ user: null, isInitialized: true })

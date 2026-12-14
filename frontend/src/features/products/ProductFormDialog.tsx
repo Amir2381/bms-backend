@@ -2,12 +2,12 @@ import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import axios from 'axios'
 import { toast } from 'sonner'
 import { ProductResponse } from '@/types/product'
 import { useCreateProduct, useUpdateProduct } from '@/hooks/useProducts'
 import { useCategories } from '@/hooks/useCategories'
 import { useAuthStore } from '@/store/authStore'
+import { getApiErrorMessage } from '@/utils/error'
 import {
     Dialog,
     DialogContent,
@@ -59,20 +59,6 @@ interface ProductFormDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
     product?: ProductResponse | null
-}
-
-const getErrorMessage = (error: unknown, fallback: string): string => {
-    if (axios.isAxiosError(error)) {
-        const data = error.response?.data as
-            | { error?: string; detail?: string | Array<{ msg?: string }> }
-            | undefined
-        if (typeof data?.error === 'string') return data.error
-        if (typeof data?.detail === 'string') return data.detail
-        if (Array.isArray(data?.detail) && data.detail[0]?.msg) {
-            return data.detail[0].msg
-        }
-    }
-    return fallback
 }
 
 export const ProductFormDialog = ({
@@ -140,7 +126,7 @@ export const ProductFormDialog = ({
             const fallback = isEditMode
                 ? 'خطا در ویرایش محصول'
                 : 'خطا در ثبت محصول جدید'
-            toast.error(getErrorMessage(error, fallback))
+            toast.error(getApiErrorMessage(error, fallback))
         }
     }
 
