@@ -6,6 +6,7 @@ import { Login } from '@/features/auth/Login'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Dashboard } from '@/features/dashboard/Dashboard'
 import { ProductsList } from '@/features/products/ProductsList'
+import { SalesList } from '@/features/sales/SalesList'
 import { useAuthStore } from '@/store/authStore'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -38,6 +39,7 @@ function App() {
           <Route element={<DashboardLayout />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/products" element={<ProductsList />} />
+            <Route path="/sales" element={<SalesList />} />
           </Route>
         </Route>
 
