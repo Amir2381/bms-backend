@@ -43,6 +43,12 @@ from app.services.data_import.exceptions import (
     ImportedProductNotFoundError,
     ImportedSellerNotFoundError,
 )
+from app.services.exceptions import (
+    CustomerNotFoundError,
+    InsufficientStockError,
+    ProductNotFoundError,
+    UserNotFoundError,
+)
 
 setup_logging()
 
@@ -170,6 +176,26 @@ async def imported_seller_not_found_handler(
 
 @app.exception_handler(ImportError)
 async def import_error_handler(request: Request, exc: ImportError):
+    return JSONResponse(status_code=400, content={"success": False, "error": str(exc)})
+
+
+@app.exception_handler(UserNotFoundError)
+async def user_not_found_handler(request: Request, exc: UserNotFoundError):
+    return JSONResponse(status_code=404, content={"success": False, "error": str(exc)})
+
+
+@app.exception_handler(ProductNotFoundError)
+async def product_not_found_handler(request: Request, exc: ProductNotFoundError):
+    return JSONResponse(status_code=404, content={"success": False, "error": str(exc)})
+
+
+@app.exception_handler(CustomerNotFoundError)
+async def customer_not_found_handler(request: Request, exc: CustomerNotFoundError):
+    return JSONResponse(status_code=404, content={"success": False, "error": str(exc)})
+
+
+@app.exception_handler(InsufficientStockError)
+async def insufficient_stock_handler(request: Request, exc: InsufficientStockError):
     return JSONResponse(status_code=400, content={"success": False, "error": str(exc)})
 
 

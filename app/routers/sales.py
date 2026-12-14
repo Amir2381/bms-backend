@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import (
@@ -10,11 +10,6 @@ from app.db.database import get_db
 from app.models.user import User, UserRole
 from app.repositories import sale_repository
 from app.schemas.sale import SaleCreate, SaleResponse
-from app.services.exceptions import (
-    InsufficientStockError,
-    ProductNotFoundError,
-    UserNotFoundError,
-)
 
 router = APIRouter(
     prefix="/sales",
@@ -28,15 +23,7 @@ def create_sale(
     db: Session = Depends(get_db),
     auth_context: AuthContext = Depends(get_auth_context),
 ):
-    try:
-        new_sale = sale_service.create_sale(db, sale)
-        return new_sale
-    except UserNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-    except ProductNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-    except InsufficientStockError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return sale_service.create_sale(db, sale)
 
 
 @router.get("", response_model=list[SaleResponse])

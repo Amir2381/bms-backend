@@ -26,6 +26,7 @@ def create_product(
     new_product = Product(
         name=product.name,
         price=product.price,
+        cost_price=product.cost_price,
         stock=product.stock,
         category_id=product.category_id,
     )
@@ -88,6 +89,7 @@ def update_product(
 
     db_product.name = product.name
     db_product.price = product.price
+    db_product.cost_price = product.cost_price
     db_product.stock = product.stock
     db_product.category_id = product.category_id
 
