@@ -60,7 +60,7 @@ export const Topbar = () => {
                         {user?.role === 'ADMIN' ? 'مدیر سیستم' : 'فروشنده'} | شعبه {user?.branch_id}
                     </p>
                 </div>
-                <DropdownMenu>
+                <DropdownMenu dir="rtl">
                     <DropdownMenuTrigger asChild>
                         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                             <Avatar className="h-10 w-10">
@@ -70,7 +70,7 @@ export const Topbar = () => {
                             </Avatar>
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-56" align="end" forceMount dir="rtl">
+                    <DropdownMenuContent className="w-56" align="end" forceMount>
                         <DropdownMenuLabel className="font-normal">
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium leading-none">{user?.full_name}</p>
