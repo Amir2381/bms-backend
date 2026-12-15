@@ -1,12 +1,6 @@
 import { ProductResponse } from './product'
+import { CustomerResponse } from './customer'
 import { User } from '@/store/authStore'
-
-export interface CustomerResponse {
-    id: number
-    phone: string
-    full_name: string
-    created_at: string
-}
 
 export interface SaleItemCreate {
     product_id: number
