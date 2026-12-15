@@ -45,7 +45,14 @@ function App() {
 
         <Route path="*" element={<NotFound />} />
       </Routes>
-      <Toaster position="top-center" richColors dir="rtl" />
+      <Toaster
+        position="top-center"
+        richColors
+        dir="rtl"
+        closeButton
+        duration={3500}
+        visibleToasts={4}
+      />
     </BrowserRouter>
   )
 }

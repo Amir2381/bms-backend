@@ -1,7 +1,14 @@
 import axios from 'axios'
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
+
+const clearAuthTokens = () => {
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('refresh_token')
+}
+
 const api = axios.create({
-    baseURL: 'http://localhost:8000',
+    baseURL: API_BASE_URL,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -63,14 +70,14 @@ api.interceptors.response.use(
 
             if (!refreshToken) {
                 isRefreshing = false
-                localStorage.clear()
+                clearAuthTokens()
                 window.location.href = '/login'
                 return Promise.reject(error)
             }
 
             try {
                 const { data } = await axios.post(
-                    'http://localhost:8000/auth/refresh',
+                    `${API_BASE_URL}/auth/refresh`,
                     { refresh_token: refreshToken }
                 )
 
@@ -84,7 +91,7 @@ api.interceptors.response.use(
                 return api(originalRequest)
             } catch (refreshError) {
                 processQueue(refreshError, null)
-                localStorage.clear()
+                clearAuthTokens()
                 window.location.href = '/login'
                 return Promise.reject(refreshError)
             } finally {

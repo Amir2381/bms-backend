@@ -1,8 +1,16 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, ShoppingCart, Users, Package } from 'lucide-react'
+import { LayoutDashboard, ShoppingCart, Users, Package, type LucideIcon } from 'lucide-react'
+import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/utils'
 
-const navItems = [
+interface NavItem {
+    name: string
+    href: string
+    icon: LucideIcon
+    adminOnly?: boolean
+}
+
+const navItems: NavItem[] = [
     { name: 'داشبورد', href: '/', icon: LayoutDashboard },
     { name: 'فروش‌ها', href: '/sales', icon: ShoppingCart },
     { name: 'محصولات', href: '/products', icon: Package },
@@ -10,16 +18,22 @@ const navItems = [
 ]
 
 export const Sidebar = ({ className }: { className?: string }) => {
+    const user = useAuthStore((state) => state.user)
+    const isAdmin = user?.role === 'ADMIN'
+
+    const visibleNavItems = navItems.filter((item) => !item.adminOnly || isAdmin)
+
     return (
-        <aside className={cn("flex h-full w-64 flex-col border-l bg-card", className)}>
+        <aside className={cn('flex h-full w-64 flex-col border-l bg-card', className)}>
             <div className="flex h-16 items-center justify-center border-b px-6">
                 <h2 className="text-lg font-bold tracking-tight text-primary">BMS System</h2>
             </div>
             <nav className="flex-1 space-y-1 p-4" dir="rtl">
-                {navItems.map((item) => (
+                {visibleNavItems.map((item) => (
                     <NavLink
                         key={item.href}
                         to={item.href}
+                        end={item.href === '/'}
                         className={({ isActive }) =>
                             cn(
                                 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
