@@ -5,9 +5,10 @@ import {
     createColumnHelper,
 } from '@tanstack/react-table'
 import { toast } from 'sonner'
-import { Edit, Trash2 } from 'lucide-react'
+import { Edit, Search, Trash2, X } from 'lucide-react'
 import { useDeleteProduct, useGetProducts } from '@/hooks/useProducts'
-import { ProductResponse } from '@/types/product'
+import { useDebounce } from '@/hooks/useDebounce'
+import { ProductResponse, ProductSortOption } from '@/types/product'
 import { ProductFormDialog } from './ProductFormDialog'
 import { DataTable } from '@/components/DataTable'
 import { getApiErrorMessage } from '@/utils/error'
@@ -21,20 +22,66 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+
+type StockFilter = 'all' | 'in_stock' | 'out_of_stock'
+type SortFilter = 'default' | ProductSortOption
 
 const columnHelper = createColumnHelper<ProductResponse>()
 
 export const ProductsList = () => {
-    const [page, setPage] = useState(1)
     const size = 10
+
+    const [search, setSearch] = useState('')
+    const [stockFilter, setStockFilter] = useState<StockFilter>('all')
+    const [sort, setSort] = useState<SortFilter>('default')
+
+    const debouncedSearch = useDebounce(search, 400)
+    const normalizedSearch = debouncedSearch.trim()
+    const filterKey = `${normalizedSearch}|${stockFilter}|${sort}`
+
+    const [pagination, setPagination] = useState({ page: 1, key: filterKey })
+    const currentPage = pagination.key === filterKey ? pagination.page : 1
 
     const [isFormOpen, setIsFormOpen] = useState(false)
     const [editingProduct, setEditingProduct] = useState<ProductResponse | null>(null)
     const [deletingProduct, setDeletingProduct] = useState<ProductResponse | null>(null)
 
-    const { data, isLoading, isError } = useGetProducts({ page, size })
+    const inStockParam =
+        stockFilter === 'all' ? undefined : stockFilter === 'in_stock'
+    const sortParam = sort === 'default' ? undefined : sort
+
+    const { data, isLoading, isError, isFetching, isPlaceholderData } = useGetProducts({
+        page: currentPage,
+        size,
+        name: normalizedSearch || undefined,
+        in_stock: inStockParam,
+        sort: sortParam,
+    })
+
     const deleteProduct = useDeleteProduct()
+
+    const hasActiveFilters =
+        Boolean(search.trim()) || stockFilter !== 'all' || sort !== 'default'
+
+    const handlePageChange = (nextPage: number) => {
+        setPagination({ page: nextPage, key: filterKey })
+    }
+
+    const handleResetFilters = () => {
+        setSearch('')
+        setStockFilter('all')
+        setSort('default')
+        setPagination({ page: 1, key: '|all|default' })
+    }
 
     const handleOpenCreate = () => {
         setEditingProduct(null)
@@ -54,8 +101,8 @@ export const ProductsList = () => {
         try {
             await deleteProduct.mutateAsync(deletingProduct.id)
             toast.success(`محصول «${deletingProduct.name}» با موفقیت حذف شد`)
-            if (data?.items.length === 1 && page > 1) {
-                setPage((p) => p - 1)
+            if (data?.items.length === 1 && currentPage > 1) {
+                handlePageChange(currentPage - 1)
             }
             setDeletingProduct(null)
         } catch (error) {
@@ -92,7 +139,20 @@ export const ProductsList = () => {
             }),
             columnHelper.accessor('stock', {
                 header: 'موجودی',
-                cell: (info) => info.getValue(),
+                cell: (info) => {
+                    const value = info.getValue()
+                    return (
+                        <span
+                            className={
+                                value === 0
+                                    ? 'font-medium text-red-600'
+                                    : 'text-slate-700'
+                            }
+                        >
+                            {value === 0 ? 'ناموجود (0)' : value}
+                        </span>
+                    )
+                },
             }),
             columnHelper.display({
                 id: 'actions',
@@ -138,14 +198,89 @@ export const ProductsList = () => {
                 <Button onClick={handleOpenCreate}>محصول جدید</Button>
             </div>
 
-            <DataTable
-                table={table}
-                columnsCount={columns.length}
-                isLoading={isLoading}
-                isError={isError}
-                errorMessage="خطا در دریافت اطلاعات محصولات."
-                emptyMessage="هیچ محصولی یافت نشد."
-            />
+            <div className="flex flex-col gap-3 rounded-lg border bg-white p-4 shadow-sm sm:flex-row sm:items-center">
+                <div className="relative flex-1">
+                    <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                        placeholder="جستجو بر اساس نام محصول..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="pr-9 pl-9"
+                    />
+                    {search && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute left-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                            onClick={() => setSearch('')}
+                        >
+                            <X className="h-4 w-4" />
+                        </Button>
+                    )}
+                </div>
+
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <Select
+                        dir="rtl"
+                        value={stockFilter}
+                        onValueChange={(value) => setStockFilter(value as StockFilter)}
+                    >
+                        <SelectTrigger className="w-full sm:w-[160px]">
+                            <SelectValue placeholder="وضعیت موجودی" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">همه موجودی‌ها</SelectItem>
+                            <SelectItem value="in_stock">فقط موجود</SelectItem>
+                            <SelectItem value="out_of_stock">ناموجود</SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    <Select
+                        dir="rtl"
+                        value={sort}
+                        onValueChange={(value) => setSort(value as SortFilter)}
+                    >
+                        <SelectTrigger className="w-full sm:w-[180px]">
+                            <SelectValue placeholder="مرتب‌سازی" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="default">مرتب‌سازی پیش‌فرض</SelectItem>
+                            <SelectItem value="price">ارزان‌ترین</SelectItem>
+                            <SelectItem value="-price">گران‌ترین</SelectItem>
+                            <SelectItem value="name">نام (الف-ی)</SelectItem>
+                            <SelectItem value="-name">نام (ی-الف)</SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    {hasActiveFilters && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={handleResetFilters}
+                            className="h-10"
+                        >
+                            پاک کردن فیلترها
+                        </Button>
+                    )}
+                </div>
+            </div>
+
+            <div className={isFetching && !isLoading ? 'opacity-70 transition-opacity' : ''}>
+                <DataTable
+                    table={table}
+                    columnsCount={columns.length}
+                    isLoading={isLoading}
+                    isError={isError}
+                    errorMessage="خطا در دریافت اطلاعات محصولات."
+                    emptyMessage={
+                        hasActiveFilters
+                            ? 'هیچ محصولی با این فیلترها یافت نشد.'
+                            : 'هیچ محصولی یافت نشد.'
+                    }
+                />
+            </div>
 
             {data && data.pages > 1 && (
                 <div className="flex items-center justify-between px-2 py-4">
@@ -156,16 +291,20 @@ export const ProductsList = () => {
                         <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => setPage((p) => Math.max(1, p - 1))}
-                            disabled={data.page === 1 || isLoading}
+                            onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
+                            disabled={currentPage === 1 || isLoading || isPlaceholderData}
                         >
                             قبلی
                         </Button>
                         <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => setPage((p) => Math.min(data.pages, p + 1))}
-                            disabled={data.page >= data.pages || isLoading}
+                            onClick={() =>
+                                handlePageChange(Math.min(data.pages, currentPage + 1))
+                            }
+                            disabled={
+                                currentPage >= data.pages || isLoading || isPlaceholderData
+                            }
                         >
                             بعدی
                         </Button>

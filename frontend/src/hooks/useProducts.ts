@@ -1,4 +1,9 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+    keepPreviousData,
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query'
 import { productApi } from '@/services/productApi'
 import { ProductCreate, GetProductsParams } from '@/types/product'
 
@@ -6,6 +11,7 @@ export const useGetProducts = (params?: GetProductsParams) => {
     return useQuery({
         queryKey: ['products', params],
         queryFn: () => productApi.getProducts(params),
+        placeholderData: keepPreviousData,
     })
 }
 

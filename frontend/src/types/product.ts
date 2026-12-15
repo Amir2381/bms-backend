@@ -21,8 +21,12 @@ export interface ProductResponse {
     category?: CategoryResponse | null
 }
 
+export type ProductSortOption = 'price' | '-price' | 'name' | '-name'
+
 export interface GetProductsParams {
     page?: number
     size?: number
     name?: string
+    in_stock?: boolean
+    sort?: ProductSortOption
 }
