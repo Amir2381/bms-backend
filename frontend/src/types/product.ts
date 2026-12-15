@@ -1,7 +1,6 @@
-export interface CategoryResponse {
-    id: number
-    name: string
-}
+import type { CategoryResponse } from './category'
+
+export type { CategoryResponse }
 
 export interface ProductCreate {
     name: string

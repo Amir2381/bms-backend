@@ -2,12 +2,14 @@ import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { PublicRoute } from '@/components/PublicRoute'
+import { AdminRoute } from '@/components/AdminRoute'
 import { Login } from '@/features/auth/Login'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Dashboard } from '@/features/dashboard/Dashboard'
 import { ProductsList } from '@/features/products/ProductsList'
 import { SalesList } from '@/features/sales/SalesList'
 import { CustomersList } from '@/features/customers/CustomersList'
+import { CategoriesList } from '@/features/categories/CategoriesList'
 import { useAuthStore } from '@/store/authStore'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -42,6 +44,9 @@ function App() {
             <Route path="/products" element={<ProductsList />} />
             <Route path="/sales" element={<SalesList />} />
             <Route path="/customers" element={<CustomersList />} />
+            <Route element={<AdminRoute />}>
+              <Route path="/categories" element={<CategoriesList />} />
+            </Route>
           </Route>
         </Route>
 

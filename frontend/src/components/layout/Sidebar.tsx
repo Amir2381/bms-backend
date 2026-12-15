@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, ShoppingCart, Users, Package, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, ShoppingCart, Users, Package, Tags, type LucideIcon } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/utils'
 
@@ -14,6 +14,7 @@ const navItems: NavItem[] = [
     { name: 'داشبورد', href: '/', icon: LayoutDashboard },
     { name: 'فروش‌ها', href: '/sales', icon: ShoppingCart },
     { name: 'محصولات', href: '/products', icon: Package },
+    { name: 'دسته‌بندی‌ها', href: '/categories', icon: Tags, adminOnly: true },
     { name: 'مشتریان', href: '/customers', icon: Users },
 ]
 
