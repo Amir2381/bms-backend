@@ -104,6 +104,25 @@ export const CreateSaleDialog = ({
         })
     }, [open, form])
 
+    const requestedQuantityByProduct = useMemo(() => {
+        const totals = new Map<number, number>()
+        for (const item of watchedItems ?? []) {
+            if (
+                !item ||
+                item.product_id <= 0 ||
+                !Number.isFinite(item.quantity) ||
+                item.quantity <= 0
+            ) {
+                continue
+            }
+            totals.set(
+                item.product_id,
+                (totals.get(item.product_id) ?? 0) + item.quantity
+            )
+        }
+        return totals
+    }, [watchedItems])
+
     const totalAmount = useMemo(() => {
         return (watchedItems ?? []).reduce((sum, item) => {
             const product = productsMap.get(item.product_id)
@@ -222,9 +241,12 @@ export const CreateSaleDialog = ({
                                     const rowSubtotal = selectedProduct
                                         ? Number(selectedProduct.price) * validQty
                                         : 0
+                                    const totalRequestedForProduct = selectedProduct
+                                        ? requestedQuantityByProduct.get(selectedProduct.id) ?? 0
+                                        : 0
                                     const isOverStock =
                                         Boolean(selectedProduct) &&
-                                        validQty > (selectedProduct?.stock ?? 0)
+                                        totalRequestedForProduct > (selectedProduct?.stock ?? 0)
 
                                     return (
                                         <div
@@ -345,7 +367,7 @@ export const CreateSaleDialog = ({
 
                                             {isOverStock && selectedProduct && (
                                                 <p className="text-xs font-medium text-amber-600">
-                                                    هشدار: تعداد درخواستی بیشتر از موجودی انبار ({selectedProduct.stock} عدد) است.
+                                                    هشدار: مجموع تعداد درخواستی این کالا در فاکتور ({totalRequestedForProduct} عدد) بیشتر از موجودی انبار ({selectedProduct.stock} عدد) است.
                                                 </p>
                                             )}
                                         </div>
