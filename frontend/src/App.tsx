@@ -10,6 +10,7 @@ import { ProductsList } from '@/features/products/ProductsList'
 import { SalesList } from '@/features/sales/SalesList'
 import { CustomersList } from '@/features/customers/CustomersList'
 import { CategoriesList } from '@/features/categories/CategoriesList'
+import { DataImportPage } from '@/features/data-import/DataImportPage'
 import { useAuthStore } from '@/store/authStore'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -46,6 +47,7 @@ function App() {
             <Route path="/customers" element={<CustomersList />} />
             <Route element={<AdminRoute />}>
               <Route path="/categories" element={<CategoriesList />} />
+              <Route path="/import" element={<DataImportPage />} />
             </Route>
           </Route>
         </Route>

@@ -1,5 +1,13 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, ShoppingCart, Users, Package, Tags, type LucideIcon } from 'lucide-react'
+import {
+    LayoutDashboard,
+    ShoppingCart,
+    Users,
+    Package,
+    Tags,
+    Upload,
+    type LucideIcon,
+} from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/utils'
 
@@ -16,6 +24,7 @@ const navItems: NavItem[] = [
     { name: 'محصولات', href: '/products', icon: Package },
     { name: 'دسته‌بندی‌ها', href: '/categories', icon: Tags, adminOnly: true },
     { name: 'مشتریان', href: '/customers', icon: Users },
+    { name: 'ورود داده (Excel/CSV)', href: '/import', icon: Upload, adminOnly: true },
 ]
 
 export const Sidebar = ({ className }: { className?: string }) => {
