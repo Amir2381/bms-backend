@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import api from '@/services/api'
-import { DashboardData } from '@/types/dashboard'
+import { analyticsApi } from '@/services/analyticsApi'
+import type { DashboardData, DashboardQueryParams } from '@/types/analytics'
 
-export const useDashboardData = () => {
+export const useDashboardData = (params?: DashboardQueryParams) => {
     return useQuery<DashboardData>({
-        queryKey: ['dashboard'],
-        queryFn: async () => {
-            const response = await api.get('/analytics/dashboard')
-            return response.data
-        },
+        queryKey: ['dashboard', params ?? {}],
+        queryFn: () => analyticsApi.getDashboard(params),
+        staleTime: 60_000,
+        refetchOnWindowFocus: false,
     })
 }

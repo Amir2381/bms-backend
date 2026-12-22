@@ -8,16 +8,18 @@ import {
     ResponsiveContainer,
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { SalesTrendItem } from '@/types/dashboard'
+import type { SalesTrendItem } from '@/types/analytics'
+import { formatCurrency, formatPersianDate, toNumber } from '@/utils/format'
 
 interface SalesChartProps {
     data: SalesTrendItem[]
 }
 
 export const SalesChart = ({ data }: SalesChartProps) => {
-    const formattedData = data.map(item => ({
+    const formattedData = data.map((item) => ({
         ...item,
-        displayDate: new Date(item.date).toLocaleDateString('fa-IR', { month: 'short', day: 'numeric' })
+        revenue: toNumber(item.revenue),
+        displayDate: formatPersianDate(item.date),
     }))
 
     return (
@@ -28,7 +30,7 @@ export const SalesChart = ({ data }: SalesChartProps) => {
             <CardContent>
                 <div className="h-[300px] w-full" dir="ltr">
                     <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={formattedData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                        <LineChart data={formattedData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                             <XAxis
                                 dataKey="displayDate"
@@ -41,12 +43,19 @@ export const SalesChart = ({ data }: SalesChartProps) => {
                                 axisLine={false}
                                 tickLine={false}
                                 tick={{ fontSize: 12, fill: '#64748b' }}
-                                dx={-10}
-                                tickFormatter={(val) => `$${val}`}
+                                tickFormatter={(val) => `$${toNumber(val).toLocaleString('en-US')}`}
                             />
                             <Tooltip
-                                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                                contentStyle={{
+                                    borderRadius: '8px',
+                                    border: 'none',
+                                    boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                                }}
                                 labelStyle={{ fontWeight: 'bold', color: '#0f172a', marginBottom: '4px' }}
+                                formatter={(value) => [
+                                    formatCurrency(Array.isArray(value) ? value[0] : value),
+                                    'درآمد',
+                                ]}
                             />
                             <Line
                                 type="monotone"

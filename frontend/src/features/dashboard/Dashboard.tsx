@@ -2,6 +2,7 @@ import { useDashboardData } from '@/hooks/useDashboardData'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { DollarSign, ShoppingCart, Activity, TrendingUp } from 'lucide-react'
+import { formatCurrency, toNumber } from '@/utils/format'
 import { SalesChart } from './SalesChart'
 import { TopProductsChart } from './TopProductsChart'
 
@@ -54,7 +55,9 @@ export const Dashboard = () => {
                         <DollarSign className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{metrics.total_sales.toLocaleString()} $</div>
+                        <div className="text-2xl font-bold" dir="ltr">
+                            {formatCurrency(metrics.total_sales)}
+                        </div>
                     </CardContent>
                 </Card>
                 <Card className="shadow-sm">
@@ -63,9 +66,11 @@ export const Dashboard = () => {
                         <TrendingUp className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-green-600">{metrics.total_profit.toLocaleString()} $</div>
+                        <div className="text-2xl font-bold text-green-600" dir="ltr">
+                            {formatCurrency(metrics.total_profit)}
+                        </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                            حاشیه سود: {metrics.profit_margin}%
+                            حاشیه سود: {toNumber(metrics.profit_margin).toLocaleString('en-US', { maximumFractionDigits: 2 })}%
                         </p>
                     </CardContent>
                 </Card>
@@ -75,7 +80,9 @@ export const Dashboard = () => {
                         <ShoppingCart className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{metrics.total_transactions}</div>
+                        <div className="text-2xl font-bold">
+                            {toNumber(metrics.total_transactions).toLocaleString('en-US')}
+                        </div>
                     </CardContent>
                 </Card>
                 <Card className="shadow-sm">
@@ -84,7 +91,9 @@ export const Dashboard = () => {
                         <Activity className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{metrics.average_order_value.toLocaleString()} $</div>
+                        <div className="text-2xl font-bold" dir="ltr">
+                            {formatCurrency(metrics.average_order_value)}
+                        </div>
                     </CardContent>
                 </Card>
             </div>
