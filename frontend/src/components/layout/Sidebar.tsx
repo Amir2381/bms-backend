@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import {
     LayoutDashboard,
+    LineChart,
     ShoppingCart,
     Users,
     Package,
@@ -20,6 +21,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
     { name: 'داشبورد', href: '/', icon: LayoutDashboard },
+    { name: 'تحلیل‌های پیشرفته', href: '/analytics', icon: LineChart },
     { name: 'فروش‌ها', href: '/sales', icon: ShoppingCart },
     { name: 'محصولات', href: '/products', icon: Package },
     { name: 'دسته‌بندی‌ها', href: '/categories', icon: Tags, adminOnly: true },

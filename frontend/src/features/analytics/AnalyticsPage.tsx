@@ -1,0 +1,91 @@
+import { useState } from 'react'
+import { Building2, TrendingUp, UserCheck, Users } from 'lucide-react'
+import { useAuthStore } from '@/store/authStore'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ForecastTab } from './ForecastTab'
+import { RfmTab } from './RfmTab'
+import { BranchComparisonTab } from './BranchComparisonTab'
+import { SalespersonsTab } from './SalespersonsTab'
+
+type AnalyticsTab = 'forecast' | 'rfm' | 'branches' | 'salespersons'
+
+export const AnalyticsPage = () => {
+    const user = useAuthStore((state) => state.user)
+    const isAdmin = user?.role === 'ADMIN'
+
+    const [activeTab, setActiveTab] = useState<AnalyticsTab>('forecast')
+
+    const safeActiveTab: AnalyticsTab =
+        !isAdmin && (activeTab === 'branches' || activeTab === 'salespersons')
+            ? 'forecast'
+            : activeTab
+
+    return (
+        <div className="space-y-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+                        تحلیل‌های پیشرفته (BI)
+                    </h2>
+                    <p className="text-sm text-muted-foreground mt-1">
+                        پیش‌بینی فروش، بخش‌بندی مشتریان (RFM)
+                        {isAdmin ? '، مقایسه شعب و ارزیابی عملکرد فروشندگان' : ''}
+                    </p>
+                </div>
+            </div>
+
+            <Tabs
+                dir="rtl"
+                value={safeActiveTab}
+                onValueChange={(value) => setActiveTab(value as AnalyticsTab)}
+                className="space-y-6"
+            >
+                <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 bg-slate-200/70 p-1 sm:w-fit">
+                    <TabsTrigger value="forecast" className="gap-2">
+                        <TrendingUp className="h-4 w-4" />
+                        پیش‌بینی فروش
+                    </TabsTrigger>
+
+                    <TabsTrigger value="rfm" className="gap-2">
+                        <Users className="h-4 w-4" />
+                        بخش‌بندی مشتریان (RFM)
+                    </TabsTrigger>
+
+                    {isAdmin && (
+                        <>
+                            <TabsTrigger value="branches" className="gap-2">
+                                <Building2 className="h-4 w-4" />
+                                مقایسه شعب
+                            </TabsTrigger>
+
+                            <TabsTrigger value="salespersons" className="gap-2">
+                                <UserCheck className="h-4 w-4" />
+                                عملکرد فروشندگان
+                            </TabsTrigger>
+                        </>
+                    )}
+                </TabsList>
+
+                <TabsContent value="forecast" className="mt-0">
+                    <ForecastTab isActive={safeActiveTab === 'forecast'} />
+                </TabsContent>
+
+                <TabsContent value="rfm" className="mt-0">
+                    <RfmTab isActive={safeActiveTab === 'rfm'} />
+                </TabsContent>
+
+                {isAdmin && (
+                    <>
+                        <TabsContent value="branches" className="mt-0">
+                            <BranchComparisonTab isActive={safeActiveTab === 'branches'} />
+                        </TabsContent>
+
+                        <TabsContent value="salespersons" className="mt-0">
+                            <SalespersonsTab isActive={safeActiveTab === 'salespersons'} />
+                        </TabsContent>
+                    </>
+                )}
+            </Tabs>
+        </div>
+    )
+}
