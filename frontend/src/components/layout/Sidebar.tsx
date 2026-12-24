@@ -4,6 +4,7 @@ import {
     LayoutDashboard,
     LineChart,
     ShoppingCart,
+    Sparkles,
     Users,
     Package,
     Tags,
@@ -23,6 +24,7 @@ interface NavItem {
 const navItems: NavItem[] = [
     { name: 'داشبورد', href: '/', icon: LayoutDashboard },
     { name: 'تحلیل‌های پیشرفته', href: '/analytics', icon: LineChart },
+    { name: 'دستیار هوشمند', href: '/ai-assistant', icon: Sparkles },
     { name: 'فروش‌ها', href: '/sales', icon: ShoppingCart },
     { name: 'محصولات', href: '/products', icon: Package },
     { name: 'دسته‌بندی‌ها', href: '/categories', icon: Tags, adminOnly: true },

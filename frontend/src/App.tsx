@@ -7,6 +7,7 @@ import { Login } from '@/features/auth/Login'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Dashboard } from '@/features/dashboard/Dashboard'
 import { AnalyticsPage } from '@/features/analytics/AnalyticsPage'
+import { AIAssistantPage } from '@/features/ai-assistant/AIAssistantPage'
 import { AlertsPage } from '@/features/alerts/AlertsPage'
 import { ProductsList } from '@/features/products/ProductsList'
 import { SalesList } from '@/features/sales/SalesList'
@@ -45,6 +46,7 @@ function App() {
           <Route element={<DashboardLayout />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
+            <Route path="/ai-assistant" element={<AIAssistantPage />} />
             <Route path="/products" element={<ProductsList />} />
             <Route path="/sales" element={<SalesList />} />
             <Route path="/customers" element={<CustomersList />} />
