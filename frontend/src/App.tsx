@@ -7,6 +7,7 @@ import { Login } from '@/features/auth/Login'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Dashboard } from '@/features/dashboard/Dashboard'
 import { AnalyticsPage } from '@/features/analytics/AnalyticsPage'
+import { AlertsPage } from '@/features/alerts/AlertsPage'
 import { ProductsList } from '@/features/products/ProductsList'
 import { SalesList } from '@/features/sales/SalesList'
 import { CustomersList } from '@/features/customers/CustomersList'
@@ -50,6 +51,7 @@ function App() {
             <Route element={<AdminRoute />}>
               <Route path="/categories" element={<CategoriesList />} />
               <Route path="/import" element={<DataImportPage />} />
+              <Route path="/alerts" element={<AlertsPage />} />
             </Route>
           </Route>
         </Route>

@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import {
+    Bell,
     LayoutDashboard,
     LineChart,
     ShoppingCart,
@@ -27,6 +28,7 @@ const navItems: NavItem[] = [
     { name: 'دسته‌بندی‌ها', href: '/categories', icon: Tags, adminOnly: true },
     { name: 'مشتریان', href: '/customers', icon: Users },
     { name: 'ورود داده (Excel/CSV)', href: '/import', icon: Upload, adminOnly: true },
+    { name: 'هشدارهای سیستم', href: '/alerts', icon: Bell, adminOnly: true },
 ]
 
 export const Sidebar = ({ className }: { className?: string }) => {

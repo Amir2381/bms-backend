@@ -18,6 +18,10 @@ export const useCreateSale = () => {
             queryClient.invalidateQueries({ queryKey: ['sales'] })
             queryClient.invalidateQueries({ queryKey: ['products'] })
             queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+            queryClient.invalidateQueries({ queryKey: ['alerts'] })
+            window.setTimeout(() => {
+                queryClient.invalidateQueries({ queryKey: ['alerts'] })
+            }, 1500)
         },
     })
 }
