@@ -1,6 +1,11 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Building2, TrendingUp, UserCheck, Users } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
+import { reportApi } from '@/services/reportApi'
+import {
+    ExportReportButton,
+    type ExportMenuOption,
+} from '@/components/ExportReportButton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ForecastTab } from './ForecastTab'
 import { RfmTab } from './RfmTab'
@@ -20,6 +25,90 @@ export const AnalyticsPage = () => {
             ? 'forecast'
             : activeTab
 
+    const exportOptions = useMemo<ExportMenuOption[]>(
+        () => [
+            {
+                id: 'trends-excel',
+                group: 'گزارش روند فروش',
+                label: 'روند فروش (Excel)',
+                format: 'excel',
+                fallbackFilename: 'sales_trends_report.xlsx',
+                loadingLabel: 'در حال آماده‌سازی گزارش اکسل روند فروش...',
+                trigger: () =>
+                    reportApi.triggerTrendsExport({
+                        period: 'daily',
+                        export_format: 'excel',
+                    }),
+            },
+            {
+                id: 'trends-csv',
+                group: 'گزارش روند فروش',
+                label: 'روند فروش (CSV)',
+                format: 'csv',
+                fallbackFilename: 'sales_trends_report.csv',
+                loadingLabel: 'در حال آماده‌سازی فایل CSV روند فروش...',
+                trigger: () =>
+                    reportApi.triggerTrendsExport({
+                        period: 'daily',
+                        export_format: 'csv',
+                    }),
+            },
+            {
+                id: 'products-excel',
+                group: 'عملکرد محصولات',
+                label: 'عملکرد محصولات (Excel)',
+                format: 'excel',
+                fallbackFilename: 'products_performance_report.xlsx',
+                loadingLabel: 'در حال آماده‌سازی گزارش اکسل محصولات...',
+                trigger: () =>
+                    reportApi.triggerProductsPerformanceExport({
+                        limit: 100,
+                        export_format: 'excel',
+                    }),
+            },
+            {
+                id: 'products-csv',
+                group: 'عملکرد محصولات',
+                label: 'عملکرد محصولات (CSV)',
+                format: 'csv',
+                fallbackFilename: 'products_performance_report.csv',
+                loadingLabel: 'در حال آماده‌سازی فایل CSV محصولات...',
+                trigger: () =>
+                    reportApi.triggerProductsPerformanceExport({
+                        limit: 100,
+                        export_format: 'csv',
+                    }),
+            },
+            {
+                id: 'categories-excel',
+                group: 'عملکرد دسته‌بندی‌ها',
+                label: 'عملکرد دسته‌بندی‌ها (Excel)',
+                format: 'excel',
+                fallbackFilename: 'categories_performance_report.xlsx',
+                loadingLabel: 'در حال آماده‌سازی گزارش اکسل دسته‌بندی‌ها...',
+                trigger: () =>
+                    reportApi.triggerCategoriesPerformanceExport({
+                        limit: 100,
+                        export_format: 'excel',
+                    }),
+            },
+            {
+                id: 'categories-csv',
+                group: 'عملکرد دسته‌بندی‌ها',
+                label: 'عملکرد دسته‌بندی‌ها (CSV)',
+                format: 'csv',
+                fallbackFilename: 'categories_performance_report.csv',
+                loadingLabel: 'در حال آماده‌سازی فایل CSV دسته‌بندی‌ها...',
+                trigger: () =>
+                    reportApi.triggerCategoriesPerformanceExport({
+                        limit: 100,
+                        export_format: 'csv',
+                    }),
+            },
+        ],
+        []
+    )
+
     return (
         <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -31,6 +120,9 @@ export const AnalyticsPage = () => {
                         پیش‌بینی فروش، بخش‌بندی مشتریان (RFM)
                         {isAdmin ? '، مقایسه شعب و ارزیابی عملکرد فروشندگان' : ''}
                     </p>
+                </div>
+                <div className="self-start sm:self-auto">
+                    <ExportReportButton label="خروجی گزارش‌ها" options={exportOptions} />
                 </div>
             </div>
 

@@ -19,9 +19,11 @@ import {
     useSalesTrends,
 } from '@/hooks/useAnalytics'
 import { useBranches } from '@/hooks/useBranches'
+import { reportApi } from '@/services/reportApi'
 import { useAuthStore } from '@/store/authStore'
 import type { TrendPeriod } from '@/types/analytics'
 import { formatCurrency, toNumber } from '@/utils/format'
+import { ExportReportButton } from '@/components/ExportReportButton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -175,7 +177,7 @@ export const Dashboard = () => {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 className="text-3xl font-bold tracking-tight text-slate-900">
                         داشبورد تحلیلی فروش
@@ -184,18 +186,28 @@ export const Dashboard = () => {
                         نمای کلی شاخص‌های مالی، روند درآمد، عملکرد دسته‌بندی‌ها و هشدارهای هوشمند
                     </p>
                 </div>
-                {hasActiveFilters && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={handleResetFilters}
-                        className="self-start sm:self-auto"
-                    >
-                        <RotateCcw className="h-4 w-4" />
-                        بازنشانی فیلترها
-                    </Button>
-                )}
+                <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    {hasActiveFilters && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={handleResetFilters}
+                        >
+                            <RotateCcw className="h-4 w-4" />
+                            بازنشانی فیلترها
+                        </Button>
+                    )}
+                    <ExportReportButton
+                        label="خروجی اکسل داشبورد"
+                        disabled={!isDateRangeValid}
+                        singleAction={{
+                            trigger: () => reportApi.triggerDashboardExport(baseFilters),
+                            fallbackFilename: 'dashboard_report.xlsx',
+                            loadingLabel: 'در حال آماده‌سازی اکسل داشبورد...',
+                        }}
+                    />
+                </div>
             </div>
 
             <Card className="shadow-sm">
