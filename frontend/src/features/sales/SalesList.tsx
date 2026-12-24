@@ -9,6 +9,7 @@ import { useGetSales } from '@/hooks/useSales'
 import { SaleResponse } from '@/types/sale'
 import { CreateSaleDialog } from './CreateSaleDialog'
 import { DataTable } from '@/components/DataTable'
+import { formatCurrency, formatPersianDate, toNumber } from '@/utils/format'
 import {
     Table,
     TableBody,
@@ -30,7 +31,7 @@ const columnHelper = createColumnHelper<SaleResponse>()
 
 const calculateSaleTotal = (sale: SaleResponse): number => {
     return sale.items.reduce(
-        (sum, item) => sum + Number(item.unit_price) * item.quantity,
+        (sum, item) => sum + toNumber(item.unit_price) * item.quantity,
         0
     )
 }
@@ -71,23 +72,16 @@ export const SalesList = () => {
             }),
             columnHelper.display({
                 id: 'total_amount',
-                header: 'مبلغ کل ($)',
+                header: 'مبلغ کل',
                 cell: ({ row }) => (
-                    <span className="font-semibold text-emerald-700">
-                        {calculateSaleTotal(row.original).toLocaleString()} $
+                    <span dir="ltr" className="inline-block font-semibold text-emerald-700">
+                        {formatCurrency(calculateSaleTotal(row.original))}
                     </span>
                 ),
             }),
             columnHelper.accessor('sale_date', {
                 header: 'تاریخ ثبت',
-                cell: (info) =>
-                    new Date(info.getValue()).toLocaleString('fa-IR', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                    }),
+                cell: (info) => formatPersianDate(info.getValue(), true),
             }),
             columnHelper.display({
                 id: 'actions',
@@ -159,8 +153,8 @@ export const SalesList = () => {
                                         <TableRow>
                                             <TableHead className="text-right">محصول</TableHead>
                                             <TableHead className="text-right">تعداد</TableHead>
-                                            <TableHead className="text-right">قیمت واحد ($)</TableHead>
-                                            <TableHead className="text-right">جمع ($)</TableHead>
+                                            <TableHead className="text-right">قیمت واحد</TableHead>
+                                            <TableHead className="text-right">جمع</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -171,12 +165,16 @@ export const SalesList = () => {
                                                 </TableCell>
                                                 <TableCell>{item.quantity}</TableCell>
                                                 <TableCell>
-                                                    {Number(item.unit_price).toLocaleString()}
+                                                    <span dir="ltr" className="inline-block">
+                                                        {formatCurrency(item.unit_price)}
+                                                    </span>
                                                 </TableCell>
                                                 <TableCell className="font-semibold">
-                                                    {(
-                                                        Number(item.unit_price) * item.quantity
-                                                    ).toLocaleString()}
+                                                    <span dir="ltr" className="inline-block">
+                                                        {formatCurrency(
+                                                            toNumber(item.unit_price) * item.quantity
+                                                        )}
+                                                    </span>
                                                 </TableCell>
                                             </TableRow>
                                         ))}
@@ -188,8 +186,8 @@ export const SalesList = () => {
                                 <span className="text-sm font-medium text-slate-600">
                                     جمع کل فاکتور:
                                 </span>
-                                <span className="text-lg font-bold text-emerald-700">
-                                    {calculateSaleTotal(selectedSale).toLocaleString()} $
+                                <span dir="ltr" className="text-lg font-bold text-emerald-700">
+                                    {formatCurrency(calculateSaleTotal(selectedSale))}
                                 </span>
                             </div>
                         </div>

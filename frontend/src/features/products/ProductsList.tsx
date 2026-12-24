@@ -12,6 +12,7 @@ import { ProductResponse, ProductSortOption } from '@/types/product'
 import { ProductFormDialog } from './ProductFormDialog'
 import { DataTable } from '@/components/DataTable'
 import { getApiErrorMessage } from '@/utils/error'
+import { formatCurrency } from '@/utils/format'
 import {
     AlertDialog,
     AlertDialogAction,
@@ -130,12 +131,20 @@ export const ProductsList = () => {
                 cell: (info) => info.getValue()?.name || 'بدون دسته‌بندی',
             }),
             columnHelper.accessor('price', {
-                header: 'قیمت فروش ($)',
-                cell: (info) => Number(info.getValue()).toLocaleString(),
+                header: 'قیمت فروش',
+                cell: (info) => (
+                    <span dir="ltr" className="inline-block font-medium text-slate-900">
+                        {formatCurrency(info.getValue())}
+                    </span>
+                ),
             }),
             columnHelper.accessor('cost_price', {
-                header: 'قیمت خرید ($)',
-                cell: (info) => Number(info.getValue()).toLocaleString(),
+                header: 'قیمت خرید',
+                cell: (info) => (
+                    <span dir="ltr" className="inline-block text-slate-700">
+                        {formatCurrency(info.getValue())}
+                    </span>
+                ),
             }),
             columnHelper.accessor('stock', {
                 header: 'موجودی',

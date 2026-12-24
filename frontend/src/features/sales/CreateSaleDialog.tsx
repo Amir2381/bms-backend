@@ -9,6 +9,7 @@ import { useGetProducts } from '@/hooks/useProducts'
 import { useGetCustomers } from '@/hooks/useCustomers'
 import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage } from '@/utils/error'
+import { formatCurrency, toNumber } from '@/utils/format'
 import {
     Dialog,
     DialogContent,
@@ -129,7 +130,7 @@ export const CreateSaleDialog = ({
             if (!product || !Number.isFinite(item.quantity) || item.quantity <= 0) {
                 return sum
             }
-            return sum + Number(product.price) * item.quantity
+            return sum + toNumber(product.price) * item.quantity
         }, 0)
     }, [watchedItems, productsMap])
 
@@ -239,7 +240,7 @@ export const CreateSaleDialog = ({
                                             ? currentItem.quantity
                                             : 0
                                     const rowSubtotal = selectedProduct
-                                        ? Number(selectedProduct.price) * validQty
+                                        ? toNumber(selectedProduct.price) * validQty
                                         : 0
                                     const totalRequestedForProduct = selectedProduct
                                         ? requestedQuantityByProduct.get(selectedProduct.id) ?? 0
@@ -286,10 +287,8 @@ export const CreateSaleDialog = ({
                                                                                 key={product.id}
                                                                                 value={String(product.id)}
                                                                             >
-                                                                                {product.name} — $
-                                                                                {Number(
-                                                                                    product.price
-                                                                                ).toLocaleString()}{' '}
+                                                                                {product.name} —{' '}
+                                                                                {formatCurrency(product.price)}{' '}
                                                                                 (موجودی: {product.stock})
                                                                             </SelectItem>
                                                                         ))}
@@ -345,8 +344,11 @@ export const CreateSaleDialog = ({
                                                         <span className="block text-xs font-medium leading-none pt-1">
                                                             جمع جزء
                                                         </span>
-                                                        <div className="flex h-10 items-center text-sm font-semibold text-slate-700">
-                                                            {rowSubtotal.toLocaleString()} $
+                                                        <div
+                                                            dir="ltr"
+                                                            className="flex h-10 items-center justify-end text-sm font-semibold text-slate-700"
+                                                        >
+                                                            {formatCurrency(rowSubtotal)}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -380,8 +382,8 @@ export const CreateSaleDialog = ({
                             <span className="text-sm font-semibold text-slate-700">
                                 مبلغ کل فاکتور:
                             </span>
-                            <span className="text-xl font-bold text-primary">
-                                {totalAmount.toLocaleString()} $
+                            <span dir="ltr" className="text-xl font-bold text-primary">
+                                {formatCurrency(totalAmount)}
                             </span>
                         </div>
 

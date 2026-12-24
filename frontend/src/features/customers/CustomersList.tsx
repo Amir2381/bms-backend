@@ -9,6 +9,7 @@ import { useGetCustomers } from '@/hooks/useCustomers'
 import { CustomerResponse } from '@/types/customer'
 import { CustomerFormDialog } from './CustomerFormDialog'
 import { DataTable } from '@/components/DataTable'
+import { formatPersianDate } from '@/utils/format'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -51,14 +52,7 @@ export const CustomersList = () => {
             }),
             columnHelper.accessor('created_at', {
                 header: 'تاریخ ثبت',
-                cell: (info) =>
-                    new Date(info.getValue()).toLocaleString('fa-IR', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                    }),
+                cell: (info) => formatPersianDate(info.getValue(), true),
             }),
         ],
         []
