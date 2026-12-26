@@ -255,7 +255,7 @@ export const CreateSaleDialog = ({
                                             className="rounded-lg border bg-slate-50/70 p-3 space-y-2"
                                         >
                                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 items-start">
-                                                <div className="sm:col-span-6">
+                                                <div className="sm:col-span-5">
                                                     <FormField
                                                         control={form.control}
                                                         name={`items.${index}.product_id`}
@@ -339,15 +339,12 @@ export const CreateSaleDialog = ({
                                                     />
                                                 </div>
 
-                                                <div className="sm:col-span-2">
+                                                <div className="sm:col-span-3">
                                                     <div className="space-y-2">
                                                         <span className="block text-xs font-medium leading-none pt-1">
                                                             جمع جزء
                                                         </span>
-                                                        <div
-                                                            dir="ltr"
-                                                            className="flex h-10 items-center justify-end text-sm font-semibold text-slate-700"
-                                                        >
+                                                        <div className="flex h-10 items-center text-sm font-semibold text-slate-700 tabular-nums">
                                                             {formatCurrency(rowSubtotal)}
                                                         </div>
                                                     </div>
@@ -382,7 +379,7 @@ export const CreateSaleDialog = ({
                             <span className="text-sm font-semibold text-slate-700">
                                 مبلغ کل فاکتور:
                             </span>
-                            <span dir="ltr" className="text-xl font-bold text-primary">
+                            <span className="text-xl font-bold text-primary tabular-nums">
                                 {formatCurrency(totalAmount)}
                             </span>
                         </div>

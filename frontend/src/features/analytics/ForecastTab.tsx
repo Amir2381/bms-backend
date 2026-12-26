@@ -13,10 +13,15 @@ import {
     Tooltip,
     ResponsiveContainer,
 } from 'recharts'
-import { CalendarDays, TrendingUp, DollarSign, Info } from 'lucide-react'
+import { Banknote, CalendarDays, Info, TrendingUp } from 'lucide-react'
 import { useSalesForecast } from '@/hooks/useAnalytics'
 import type { SalesForecastItem } from '@/types/analytics'
-import { formatCurrency, formatPersianDate, toNumber } from '@/utils/format'
+import {
+    formatCompactCurrency,
+    formatCurrency,
+    formatPersianDate,
+    toNumber,
+} from '@/utils/format'
 import { DataTable } from '@/components/DataTable'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -59,7 +64,7 @@ const ForecastTooltip = ({ active, payload }: ForecastTooltipProps) => {
             <p className="font-bold text-slate-900">{point.displayDate}</p>
             <p className="text-slate-700">
                 درآمد پیش‌بینی‌شده:{' '}
-                <span className="font-semibold text-emerald-700" dir="ltr">
+                <span className="font-semibold text-emerald-700 tabular-nums">
                     {formatCurrency(point.expectedRevenue)}
                 </span>
             </p>
@@ -127,9 +132,9 @@ export const ForecastTab = ({ isActive }: ForecastTabProps) => {
                 ),
             }),
             columnHelper.accessor('expected_revenue', {
-                header: 'درآمد مورد انتظار ($)',
+                header: 'درآمد مورد انتظار (ریال)',
                 cell: (info) => (
-                    <span dir="ltr" className="inline-block font-semibold text-emerald-700">
+                    <span className="inline-block font-semibold text-emerald-700 tabular-nums">
                         {formatCurrency(info.getValue())}
                     </span>
                 ),
@@ -191,10 +196,10 @@ export const ForecastTab = ({ isActive }: ForecastTabProps) => {
                             <CardTitle className="text-sm font-medium">
                                 مجموع درآمد پیش‌بینی‌شده ({days} روز)
                             </CardTitle>
-                            <DollarSign className="h-4 w-4 text-emerald-600" />
+                            <Banknote className="h-4 w-4 text-emerald-600" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold text-emerald-700" dir="ltr">
+                            <div className="text-xl font-bold text-emerald-700 tabular-nums">
                                 {formatCurrency(summary.total)}
                             </div>
                         </CardContent>
@@ -208,7 +213,7 @@ export const ForecastTab = ({ isActive }: ForecastTabProps) => {
                             <TrendingUp className="h-4 w-4 text-violet-600" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold" dir="ltr">
+                            <div className="text-xl font-bold tabular-nums">
                                 {formatCurrency(summary.average)}
                             </div>
                         </CardContent>
@@ -222,7 +227,7 @@ export const ForecastTab = ({ isActive }: ForecastTabProps) => {
                             <CalendarDays className="h-4 w-4 text-blue-600" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold" dir="ltr">
+                            <div className="text-xl font-bold tabular-nums">
                                 {formatCurrency(summary.peak)}
                             </div>
                         </CardContent>
@@ -258,7 +263,7 @@ export const ForecastTab = ({ isActive }: ForecastTabProps) => {
                             <ResponsiveContainer width="100%" height="100%">
                                 <LineChart
                                     data={chartData}
-                                    margin={{ top: 10, right: 16, left: 4, bottom: 0 }}
+                                    margin={{ top: 10, right: 16, left: 8, bottom: 0 }}
                                 >
                                     <CartesianGrid
                                         strokeDasharray="3 3"
@@ -269,16 +274,15 @@ export const ForecastTab = ({ isActive }: ForecastTabProps) => {
                                         dataKey="displayDate"
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fontSize: 12, fill: '#64748b' }}
+                                        tick={{ fontSize: 11, fill: '#64748b' }}
                                         dy={10}
                                     />
                                     <YAxis
+                                        width={82}
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fontSize: 12, fill: '#64748b' }}
-                                        tickFormatter={(val) =>
-                                            `$${toNumber(val).toLocaleString('en-US')}`
-                                        }
+                                        tick={{ fontSize: 11, fill: '#64748b' }}
+                                        tickFormatter={(val) => formatCompactCurrency(val)}
                                     />
                                     <Tooltip content={<ForecastTooltip />} />
                                     <Line

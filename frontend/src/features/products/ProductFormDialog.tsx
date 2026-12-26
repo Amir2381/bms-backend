@@ -166,7 +166,7 @@ export const ProductFormDialog = ({
                                 name="price"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>قیمت فروش ($)</FormLabel>
+                                        <FormLabel>قیمت فروش (ریال)</FormLabel>
                                         <FormControl>
                                             <Input
                                                 type="number"
@@ -194,7 +194,7 @@ export const ProductFormDialog = ({
                                 name="cost_price"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>قیمت خرید ($)</FormLabel>
+                                        <FormLabel>قیمت خرید (ریال)</FormLabel>
                                         <FormControl>
                                             <Input
                                                 type="number"

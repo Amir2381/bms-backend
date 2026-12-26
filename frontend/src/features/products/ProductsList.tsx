@@ -133,7 +133,7 @@ export const ProductsList = () => {
             columnHelper.accessor('price', {
                 header: 'قیمت فروش',
                 cell: (info) => (
-                    <span dir="ltr" className="inline-block font-medium text-slate-900">
+                    <span className="inline-block font-medium text-slate-900 tabular-nums">
                         {formatCurrency(info.getValue())}
                     </span>
                 ),
@@ -141,7 +141,7 @@ export const ProductsList = () => {
             columnHelper.accessor('cost_price', {
                 header: 'قیمت خرید',
                 cell: (info) => (
-                    <span dir="ltr" className="inline-block text-slate-700">
+                    <span className="inline-block text-slate-700 tabular-nums">
                         {formatCurrency(info.getValue())}
                     </span>
                 ),

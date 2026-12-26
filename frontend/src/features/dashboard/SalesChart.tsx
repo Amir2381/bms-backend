@@ -11,7 +11,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { SalesTrendItem, TrendPeriod } from '@/types/analytics'
-import { formatCurrency, formatPersianDate, toNumber } from '@/utils/format'
+import {
+    formatCompactCurrency,
+    formatCurrency,
+    formatPersianDate,
+    toNumber,
+} from '@/utils/format'
 
 interface SalesChartProps {
     data: SalesTrendItem[]
@@ -69,7 +74,7 @@ const TrendTooltip = ({ active, payload }: TrendTooltipProps) => {
             <p className="font-bold text-slate-900">{point.displayDate}</p>
             <p className="text-slate-700">
                 درآمد:{' '}
-                <span className="font-semibold text-violet-700" dir="ltr">
+                <span className="font-semibold text-violet-700 tabular-nums">
                     {formatCurrency(point.revenue)}
                 </span>
             </p>
@@ -132,21 +137,22 @@ export const SalesChart = ({
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart
                                 data={formattedData}
-                                margin={{ top: 10, right: 12, left: 4, bottom: 0 }}
+                                margin={{ top: 10, right: 16, left: 8, bottom: 0 }}
                             >
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                                 <XAxis
                                     dataKey="displayDate"
                                     axisLine={false}
                                     tickLine={false}
-                                    tick={{ fontSize: 12, fill: '#64748b' }}
+                                    tick={{ fontSize: 11, fill: '#64748b' }}
                                     dy={10}
                                 />
                                 <YAxis
+                                    width={82}
                                     axisLine={false}
                                     tickLine={false}
-                                    tick={{ fontSize: 12, fill: '#64748b' }}
-                                    tickFormatter={(val) => `$${toNumber(val).toLocaleString('en-US')}`}
+                                    tick={{ fontSize: 11, fill: '#64748b' }}
+                                    tickFormatter={(val) => formatCompactCurrency(val)}
                                 />
                                 <Tooltip content={<TrendTooltip />} />
                                 <Line

@@ -61,7 +61,7 @@ const CategoryTooltip = ({ active, payload }: CategoryTooltipProps) => {
             </div>
             <p className="text-slate-700">
                 درآمد:{' '}
-                <span className="font-semibold text-slate-900" dir="ltr">
+                <span className="font-semibold text-slate-900 tabular-nums">
                     {formatCurrency(item.revenue)}
                 </span>
             </p>
@@ -152,7 +152,7 @@ export const CategoryPieChart = ({
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-2 shrink-0">
-                                        <span className="font-semibold text-slate-900" dir="ltr">
+                                        <span className="font-semibold text-slate-900 tabular-nums">
                                             {formatCurrency(item.revenue)}
                                         </span>
                                         <span className="rounded bg-white px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 border">

@@ -132,9 +132,9 @@ export const RfmTab = ({ isActive }: RfmTabProps) => {
                 ),
             }),
             columnHelper.accessor('monetary', {
-                header: 'ارزش خرید (Monetary)',
+                header: 'ارزش خرید (ریال)',
                 cell: (info) => (
-                    <span dir="ltr" className="inline-block font-semibold text-emerald-700">
+                    <span className="inline-block font-semibold text-emerald-700 tabular-nums">
                         {formatCurrency(info.getValue())}
                     </span>
                 ),

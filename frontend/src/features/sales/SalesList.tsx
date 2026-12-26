@@ -74,7 +74,7 @@ export const SalesList = () => {
                 id: 'total_amount',
                 header: 'مبلغ کل',
                 cell: ({ row }) => (
-                    <span dir="ltr" className="inline-block font-semibold text-emerald-700">
+                    <span className="inline-block font-semibold text-emerald-700 tabular-nums">
                         {formatCurrency(calculateSaleTotal(row.original))}
                     </span>
                 ),
@@ -165,12 +165,12 @@ export const SalesList = () => {
                                                 </TableCell>
                                                 <TableCell>{item.quantity}</TableCell>
                                                 <TableCell>
-                                                    <span dir="ltr" className="inline-block">
+                                                    <span className="inline-block tabular-nums">
                                                         {formatCurrency(item.unit_price)}
                                                     </span>
                                                 </TableCell>
                                                 <TableCell className="font-semibold">
-                                                    <span dir="ltr" className="inline-block">
+                                                    <span className="inline-block tabular-nums">
                                                         {formatCurrency(
                                                             toNumber(item.unit_price) * item.quantity
                                                         )}
@@ -186,7 +186,7 @@ export const SalesList = () => {
                                 <span className="text-sm font-medium text-slate-600">
                                     جمع کل فاکتور:
                                 </span>
-                                <span dir="ltr" className="text-lg font-bold text-emerald-700">
+                                <span className="text-lg font-bold text-emerald-700 tabular-nums">
                                     {formatCurrency(calculateSaleTotal(selectedSale))}
                                 </span>
                             </div>

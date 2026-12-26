@@ -62,9 +62,9 @@ export const SalespersonsTab = ({ isActive }: SalespersonsTabProps) => {
                 cell: (info) => `${info.getValue().toLocaleString('en-US')} عدد`,
             }),
             columnHelper.accessor('revenue', {
-                header: 'مجموع فروش ($)',
+                header: 'مجموع فروش (ریال)',
                 cell: (info) => (
-                    <span dir="ltr" className="inline-block font-semibold text-emerald-700">
+                    <span className="inline-block font-semibold text-emerald-700 tabular-nums">
                         {formatCurrency(info.getValue())}
                     </span>
                 ),
@@ -77,7 +77,7 @@ export const SalespersonsTab = ({ isActive }: SalespersonsTabProps) => {
                     const average =
                         count > 0 ? toNumber(row.original.revenue) / count : 0
                     return (
-                        <span dir="ltr" className="inline-block text-slate-700">
+                        <span className="inline-block text-slate-700 tabular-nums">
                             {formatCurrency(average)}
                         </span>
                     )

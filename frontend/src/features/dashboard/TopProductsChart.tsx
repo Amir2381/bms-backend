@@ -10,7 +10,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ProductPerformanceItem } from '@/types/analytics'
-import { formatCurrency, toNumber } from '@/utils/format'
+import { formatCompactCurrency, formatCurrency, toNumber } from '@/utils/format'
 
 interface TopProductsChartProps {
     data: ProductPerformanceItem[]
@@ -42,7 +42,7 @@ const ProductTooltip = ({ active, payload }: ProductTooltipProps) => {
             <p className="font-bold text-slate-900">{item.product_name}</p>
             <p className="text-slate-700">
                 درآمد:{' '}
-                <span className="font-semibold text-violet-700" dir="ltr">
+                <span className="font-semibold text-violet-700 tabular-nums">
                     {formatCurrency(item.revenue)}
                 </span>
             </p>
@@ -89,22 +89,23 @@ export const TopProductsChart = ({ data, isLoading = false }: TopProductsChartPr
                             <BarChart
                                 data={chartData}
                                 layout="vertical"
-                                margin={{ top: 10, right: 12, left: 40, bottom: 0 }}
+                                margin={{ top: 10, right: 20, left: 20, bottom: 0 }}
                             >
                                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
                                 <XAxis
                                     type="number"
                                     axisLine={false}
                                     tickLine={false}
-                                    tick={{ fontSize: 12, fill: '#64748b' }}
-                                    tickFormatter={(val) => `$${toNumber(val).toLocaleString('en-US')}`}
+                                    minTickGap={24}
+                                    tick={{ fontSize: 11, fill: '#64748b' }}
+                                    tickFormatter={(val) => formatCompactCurrency(val)}
                                 />
                                 <YAxis
                                     type="category"
                                     dataKey="product_name"
                                     axisLine={false}
                                     tickLine={false}
-                                    width={90}
+                                    width={95}
                                     tick={{ fontSize: 12, fill: '#334155', fontWeight: 500 }}
                                 />
                                 <Tooltip cursor={{ fill: '#f1f5f9' }} content={<ProductTooltip />} />

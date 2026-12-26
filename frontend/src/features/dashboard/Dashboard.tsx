@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 import {
     Activity,
     ArrowUpDown,
+    Banknote,
     Building2,
     Calendar,
-    DollarSign,
     PackageCheck,
     RotateCcw,
     ShoppingCart,
@@ -332,10 +332,10 @@ export const Dashboard = () => {
                     <Card className="shadow-sm">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium">فروش کل</CardTitle>
-                            <DollarSign className="h-4 w-4 text-muted-foreground" />
+                            <Banknote className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold" dir="ltr">
+                            <div className="text-xl font-bold tabular-nums">
                                 {formatCurrency(metrics.total_sales)}
                             </div>
                         </CardContent>
@@ -347,7 +347,7 @@ export const Dashboard = () => {
                             <TrendingUp className="h-4 w-4 text-emerald-600" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold text-emerald-600" dir="ltr">
+                            <div className="text-xl font-bold text-emerald-600 tabular-nums">
                                 {formatCurrency(metrics.total_profit)}
                             </div>
                             <p className="text-xs text-muted-foreground mt-1">
@@ -366,7 +366,7 @@ export const Dashboard = () => {
                             <ShoppingCart className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">
+                            <div className="text-xl font-bold tabular-nums">
                                 {toNumber(metrics.total_transactions).toLocaleString('en-US')}
                             </div>
                         </CardContent>
@@ -378,7 +378,7 @@ export const Dashboard = () => {
                             <Activity className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold" dir="ltr">
+                            <div className="text-xl font-bold tabular-nums">
                                 {formatCurrency(metrics.average_order_value)}
                             </div>
                         </CardContent>
@@ -390,7 +390,7 @@ export const Dashboard = () => {
                             <BarChart3 className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold" dir="ltr">
+                            <div className="text-xl font-bold tabular-nums">
                                 {formatCurrency(metrics.average_daily_sales)}
                             </div>
                         </CardContent>
@@ -402,7 +402,7 @@ export const Dashboard = () => {
                             <PackageCheck className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">
+                            <div className="text-xl font-bold tabular-nums">
                                 {toNumber(metrics.sold_products_count).toLocaleString('en-US')}
                             </div>
                         </CardContent>
@@ -414,17 +414,17 @@ export const Dashboard = () => {
                             <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent className="space-y-1">
-                            <div className="flex items-center justify-between text-sm">
-                                <span className="text-xs text-muted-foreground">بیشترین:</span>
-                                <span className="font-bold text-slate-900" dir="ltr">
+                            <div className="flex items-center justify-between gap-2 text-sm">
+                                <span className="text-xs text-muted-foreground shrink-0">بیشترین:</span>
+                                <span className="font-bold text-slate-900 tabular-nums text-left">
                                     {metrics.highest_sale !== null
                                         ? formatCurrency(metrics.highest_sale)
                                         : '-'}
                                 </span>
                             </div>
-                            <div className="flex items-center justify-between text-sm">
-                                <span className="text-xs text-muted-foreground">کمترین:</span>
-                                <span className="font-semibold text-slate-700" dir="ltr">
+                            <div className="flex items-center justify-between gap-2 text-sm">
+                                <span className="text-xs text-muted-foreground shrink-0">کمترین:</span>
+                                <span className="font-semibold text-slate-700 tabular-nums text-left">
                                     {metrics.lowest_sale !== null
                                         ? formatCurrency(metrics.lowest_sale)
                                         : '-'}
@@ -439,7 +439,7 @@ export const Dashboard = () => {
                             <UserCheck className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold" dir="ltr">
+                            <div className="text-xl font-bold tabular-nums">
                                 {formatCurrency(metrics.average_clv)}
                             </div>
                         </CardContent>

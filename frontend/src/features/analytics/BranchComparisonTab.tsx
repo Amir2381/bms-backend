@@ -17,7 +17,7 @@ import {
 import { TrendingDown, TrendingUp, Minus } from 'lucide-react'
 import { useBranchComparison } from '@/hooks/useAnalytics'
 import type { BranchComparisonItem, DecimalValue } from '@/types/analytics'
-import { formatCurrency, toNumber } from '@/utils/format'
+import { formatCompactCurrency, formatCurrency, toNumber } from '@/utils/format'
 import { DataTable } from '@/components/DataTable'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -93,13 +93,13 @@ const BranchTooltip = ({ active, payload }: BranchTooltipProps) => {
             <p className="font-bold text-slate-900">{item.branchName}</p>
             <p className="text-slate-700">
                 ماه جاری:{' '}
-                <span className="font-semibold text-violet-700" dir="ltr">
+                <span className="font-semibold text-violet-700 tabular-nums">
                     {formatCurrency(item.currentRevenue)}
                 </span>
             </p>
             <p className="text-slate-600">
                 ماه قبل:{' '}
-                <span className="font-semibold text-slate-800" dir="ltr">
+                <span className="font-semibold text-slate-800 tabular-nums">
                     {formatCurrency(item.previousRevenue)}
                 </span>
             </p>
@@ -137,7 +137,7 @@ export const BranchComparisonTab = ({ isActive }: BranchComparisonTabProps) => {
             columnHelper.accessor('current_month_revenue', {
                 header: 'درآمد ماه جاری',
                 cell: (info) => (
-                    <span dir="ltr" className="inline-block font-semibold text-slate-900">
+                    <span className="inline-block font-semibold text-slate-900 tabular-nums">
                         {formatCurrency(info.getValue())}
                     </span>
                 ),
@@ -145,7 +145,7 @@ export const BranchComparisonTab = ({ isActive }: BranchComparisonTabProps) => {
             columnHelper.accessor('previous_month_revenue', {
                 header: 'درآمد ماه قبل',
                 cell: (info) => (
-                    <span dir="ltr" className="inline-block text-slate-600">
+                    <span className="inline-block text-slate-600 tabular-nums">
                         {formatCurrency(info.getValue())}
                     </span>
                 ),
@@ -157,7 +157,7 @@ export const BranchComparisonTab = ({ isActive }: BranchComparisonTabProps) => {
             columnHelper.accessor('current_month_profit', {
                 header: 'سود ماه جاری',
                 cell: (info) => (
-                    <span dir="ltr" className="inline-block font-medium text-emerald-700">
+                    <span className="inline-block font-medium text-emerald-700 tabular-nums">
                         {formatCurrency(info.getValue())}
                     </span>
                 ),
@@ -216,7 +216,7 @@ export const BranchComparisonTab = ({ isActive }: BranchComparisonTabProps) => {
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart
                                     data={chartData}
-                                    margin={{ top: 10, right: 16, left: 4, bottom: 0 }}
+                                    margin={{ top: 10, right: 16, left: 8, bottom: 0 }}
                                 >
                                     <CartesianGrid
                                         strokeDasharray="3 3"
@@ -230,12 +230,11 @@ export const BranchComparisonTab = ({ isActive }: BranchComparisonTabProps) => {
                                         tick={{ fontSize: 12, fill: '#334155', fontWeight: 500 }}
                                     />
                                     <YAxis
+                                        width={82}
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fontSize: 12, fill: '#64748b' }}
-                                        tickFormatter={(val) =>
-                                            `$${toNumber(val).toLocaleString('en-US')}`
-                                        }
+                                        tick={{ fontSize: 11, fill: '#64748b' }}
+                                        tickFormatter={(val) => formatCompactCurrency(val)}
                                     />
                                     <Tooltip
                                         cursor={{ fill: '#f8fafc' }}

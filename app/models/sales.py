@@ -53,8 +53,8 @@ class SaleItem(Base):
     sale_id: Mapped[int] = mapped_column(ForeignKey("sales.id"))
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
     quantity: Mapped[int] = mapped_column()
-    unit_price: Mapped[float] = mapped_column(Numeric(10, 2))
-    cost_price: Mapped[float] = mapped_column(Numeric(10, 2), default=0.0)
+    unit_price: Mapped[float] = mapped_column(Numeric(18, 2))
+    cost_price: Mapped[float] = mapped_column(Numeric(18, 2), default=0.0)
 
     sale: Mapped["Sale"] = relationship(
         back_populates="items",
