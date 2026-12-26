@@ -35,6 +35,7 @@ export const useUpdateProduct = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['products'] })
             queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+            queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
         },
     })
 }

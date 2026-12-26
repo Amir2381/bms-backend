@@ -20,6 +20,7 @@ export const useImportSales = () => {
             queryClient.invalidateQueries({ queryKey: ['dashboard'] })
             queryClient.invalidateQueries({ queryKey: ['analytics'] })
             queryClient.invalidateQueries({ queryKey: ['alerts'] })
+            queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
         },
     })
 }

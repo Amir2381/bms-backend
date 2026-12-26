@@ -4,6 +4,7 @@ import {
     Building2,
     LayoutDashboard,
     LineChart,
+    ScrollText,
     ShoppingCart,
     Sparkles,
     UserCog,
@@ -35,6 +36,7 @@ const navItems: NavItem[] = [
     { name: 'مشتریان', href: '/customers', icon: Users },
     { name: 'ورود داده (Excel/CSV)', href: '/import', icon: Upload, adminOnly: true },
     { name: 'هشدارهای سیستم', href: '/alerts', icon: Bell, adminOnly: true },
+    { name: 'گزارش ممیزی', href: '/audit-logs', icon: ScrollText, adminOnly: true },
 ]
 
 export const Sidebar = ({ className }: { className?: string }) => {
@@ -48,7 +50,7 @@ export const Sidebar = ({ className }: { className?: string }) => {
             <div className="flex h-16 items-center justify-center border-b px-6">
                 <h2 className="text-lg font-bold tracking-tight text-primary">BMS System</h2>
             </div>
-            <nav className="flex-1 space-y-1 p-4" dir="rtl">
+            <nav className="flex-1 overflow-y-auto space-y-1 p-4" dir="rtl">
                 {visibleNavItems.map((item) => (
                     <NavLink
                         key={item.href}
