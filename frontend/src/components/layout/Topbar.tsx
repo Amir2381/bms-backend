@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import {
     AlertOctagon,
     AlertTriangle,
@@ -9,17 +10,29 @@ import {
     LogOut,
     Menu,
     RefreshCw,
+    ShieldAlert,
     User as UserIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/store/authStore'
 import { useGetAlerts, useMarkAlertAsRead } from '@/hooks/useAlerts'
+import { useBranches } from '@/hooks/useBranches'
 import api from '@/services/api'
 import type { SystemAlertType } from '@/types/alert'
 import { formatPersianDate } from '@/utils/format'
 import { getApiErrorMessage } from '@/utils/error'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -67,11 +80,15 @@ export const Topbar = () => {
     const user = useAuthStore((state) => state.user)
     const logout = useAuthStore((state) => state.logout)
     const navigate = useNavigate()
+    const queryClient = useQueryClient()
 
     const isAdmin = user?.role === 'ADMIN'
     const [alertsOpen, setAlertsOpen] = useState(false)
     const [markingId, setMarkingId] = useState<number | null>(null)
+    const [logoutAllOpen, setLogoutAllOpen] = useState(false)
+    const [isLoggingOutAll, setIsLoggingOutAll] = useState(false)
 
+    const { data: branches = [] } = useBranches()
     const {
         data: unreadAlerts = [],
         isFetching: isAlertsFetching,
@@ -81,6 +98,12 @@ export const Topbar = () => {
     })
 
     const markAsRead = useMarkAlertAsRead()
+
+    const branchDisplayName = useMemo(() => {
+        if (!user) return ''
+        const found = branches.find((branch) => branch.id === user.branch_id)
+        return found ? found.name : `شعبه ${user.branch_id}`
+    }, [branches, user])
 
     const unreadCount = unreadAlerts.length
     const recentUnreadAlerts = unreadAlerts.slice(0, 5)
@@ -105,15 +128,32 @@ export const Topbar = () => {
     const handleLogout = async () => {
         try {
             const refreshToken = localStorage.getItem('refresh_token')
-            if (refreshToken) {
-                await api.post('/auth/logout', { refresh_token: refreshToken })
-            }
+            await api.post('/auth/logout', { refresh_token: refreshToken || null })
         } catch (error) {
             console.error('Logout failed on server', error)
         } finally {
+            queryClient.clear()
             logout()
             toast.info('از سیستم خارج شدید')
             navigate('/login')
+        }
+    }
+
+    const handleConfirmLogoutAll = async () => {
+        setIsLoggingOutAll(true)
+        try {
+            await api.post('/auth/logout-all')
+            setLogoutAllOpen(false)
+            queryClient.clear()
+            logout()
+            toast.success('از تمامی دستگاه‌ها با موفقیت خارج شدید')
+            navigate('/login')
+        } catch (error) {
+            toast.error(
+                getApiErrorMessage(error, 'خطا در خروج از همه دستگاه‌ها. لطفاً دوباره تلاش کنید.')
+            )
+        } finally {
+            setIsLoggingOutAll(false)
         }
     }
 
@@ -260,7 +300,7 @@ export const Topbar = () => {
                 <div className="hidden text-left md:block">
                     <p className="text-sm font-medium leading-none">{user?.full_name}</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                        {user?.role === 'ADMIN' ? 'مدیر سیستم' : 'فروشنده'} | شعبه {user?.branch_id}
+                        {user?.role === 'ADMIN' ? 'مدیر سیستم' : 'فروشنده'} | {branchDisplayName}
                     </p>
                 </div>
 
@@ -274,7 +314,7 @@ export const Topbar = () => {
                             </Avatar>
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-56" align="end" forceMount>
+                    <DropdownMenuContent className="w-60" align="end" forceMount>
                         <DropdownMenuLabel className="font-normal">
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium leading-none">{user?.full_name}</p>
@@ -285,15 +325,55 @@ export const Topbar = () => {
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
+                            onClick={() => setLogoutAllOpen(true)}
+                            className="text-amber-700 focus:text-amber-700 focus:bg-amber-50 cursor-pointer"
+                        >
+                            <ShieldAlert className="h-4 w-4" />
+                            <span>خروج از همه دستگاه‌ها</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
                             onClick={handleLogout}
                             className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
                         >
-                            <LogOut className="mr-2 h-4 w-4 ml-2" />
+                            <LogOut className="h-4 w-4" />
                             <span>خروج از سیستم</span>
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
+
+            <AlertDialog
+                open={logoutAllOpen}
+                onOpenChange={(open) => {
+                    if (!open && !isLoggingOutAll) {
+                        setLogoutAllOpen(false)
+                    }
+                }}
+            >
+                <AlertDialogContent dir="rtl">
+                    <AlertDialogHeader className="text-right sm:text-right">
+                        <AlertDialogTitle>خروج از همه دستگاه‌ها</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            آیا مطمئن هستید؟ با تایید این گزینه، نشست فعال شما در این مرورگر و تمام دستگاه‌های دیگر بلافاصله مسدود شده و نیاز به ورود مجدد خواهد بود.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter className="gap-2 sm:justify-start">
+                        <AlertDialogAction
+                            onClick={(e) => {
+                                e.preventDefault()
+                                void handleConfirmLogoutAll()
+                            }}
+                            disabled={isLoggingOutAll}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                            {isLoggingOutAll ? 'در حال خروج...' : 'بله، خروج از همه دستگاه‌ها'}
+                        </AlertDialogAction>
+                        <AlertDialogCancel disabled={isLoggingOutAll}>
+                            انصراف
+                        </AlertDialogCancel>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </header>
     )
 }
