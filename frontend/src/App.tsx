@@ -11,6 +11,7 @@ import { AIAssistantPage } from '@/features/ai-assistant/AIAssistantPage'
 import { AlertsPage } from '@/features/alerts/AlertsPage'
 import { AuditLogsPage } from '@/features/audit-logs/AuditLogsPage'
 import { BranchesList } from '@/features/branches/BranchesList'
+import { SettingsPage } from '@/features/settings/SettingsPage'
 import { UsersList } from '@/features/users/UsersList'
 import { ProductsList } from '@/features/products/ProductsList'
 import { SalesList } from '@/features/sales/SalesList'
@@ -60,6 +61,7 @@ function App() {
               <Route path="/import" element={<DataImportPage />} />
               <Route path="/alerts" element={<AlertsPage />} />
               <Route path="/audit-logs" element={<AuditLogsPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
             </Route>
           </Route>
         </Route>

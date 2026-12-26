@@ -5,6 +5,7 @@ import {
     LayoutDashboard,
     LineChart,
     ScrollText,
+    Settings,
     ShoppingCart,
     Sparkles,
     UserCog,
@@ -37,6 +38,7 @@ const navItems: NavItem[] = [
     { name: 'ورود داده (Excel/CSV)', href: '/import', icon: Upload, adminOnly: true },
     { name: 'هشدارهای سیستم', href: '/alerts', icon: Bell, adminOnly: true },
     { name: 'گزارش ممیزی', href: '/audit-logs', icon: ScrollText, adminOnly: true },
+    { name: 'تنظیمات و سلامت سیستم', href: '/settings', icon: Settings, adminOnly: true },
 ]
 
 export const Sidebar = ({ className }: { className?: string }) => {
