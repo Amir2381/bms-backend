@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import {
     Bell,
+    Building2,
     LayoutDashboard,
     LineChart,
     ShoppingCart,
@@ -28,6 +29,7 @@ const navItems: NavItem[] = [
     { name: 'فروش‌ها', href: '/sales', icon: ShoppingCart },
     { name: 'محصولات', href: '/products', icon: Package },
     { name: 'دسته‌بندی‌ها', href: '/categories', icon: Tags, adminOnly: true },
+    { name: 'شعب', href: '/branches', icon: Building2, adminOnly: true },
     { name: 'مشتریان', href: '/customers', icon: Users },
     { name: 'ورود داده (Excel/CSV)', href: '/import', icon: Upload, adminOnly: true },
     { name: 'هشدارهای سیستم', href: '/alerts', icon: Bell, adminOnly: true },

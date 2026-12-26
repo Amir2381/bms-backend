@@ -8,6 +8,7 @@ from fastapi_cache import FastAPICache
 from fastapi_cache.backends.inmemory import InMemoryBackend
 from fastapi_cache.backends.redis import RedisBackend
 from redis import asyncio as aioredis
+from sqlalchemy.exc import IntegrityError
 
 from app.core.config import settings
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -137,6 +138,25 @@ async def log_requests(request: Request, call_next):
         },
     )
     return response
+
+
+@app.exception_handler(IntegrityError)
+async def integrity_error_handler(request: Request, exc: IntegrityError):
+    logger.warning(
+        "Database integrity constraint violation",
+        extra={
+            "request_id": getattr(request.state, "request_id", None),
+            "path": request.url.path,
+            "method": request.method,
+        },
+    )
+    return JSONResponse(
+        status_code=409,
+        content={
+            "success": False,
+            "error": "امکان انجام این عملیات به دلیل وجود رکوردهای مرتبط در سیستم وجود ندارد.",
+        },
+    )
 
 
 @app.exception_handler(Exception)

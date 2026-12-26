@@ -9,6 +9,7 @@ import { Dashboard } from '@/features/dashboard/Dashboard'
 import { AnalyticsPage } from '@/features/analytics/AnalyticsPage'
 import { AIAssistantPage } from '@/features/ai-assistant/AIAssistantPage'
 import { AlertsPage } from '@/features/alerts/AlertsPage'
+import { BranchesList } from '@/features/branches/BranchesList'
 import { ProductsList } from '@/features/products/ProductsList'
 import { SalesList } from '@/features/sales/SalesList'
 import { CustomersList } from '@/features/customers/CustomersList'
@@ -52,6 +53,7 @@ function App() {
             <Route path="/customers" element={<CustomersList />} />
             <Route element={<AdminRoute />}>
               <Route path="/categories" element={<CategoriesList />} />
+              <Route path="/branches" element={<BranchesList />} />
               <Route path="/import" element={<DataImportPage />} />
               <Route path="/alerts" element={<AlertsPage />} />
             </Route>
