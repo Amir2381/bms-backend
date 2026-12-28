@@ -4,8 +4,10 @@ import { useAuthStore } from '@/store/authStore'
 import type {
     BranchFilterParams,
     CategoryPerformanceQueryParams,
+    CrossSellingQueryParams,
     DashboardQueryParams,
     ForecastQueryParams,
+    InventoryAlertsQueryParams,
     RfmQueryParams,
     SalespersonPerformanceQueryParams,
     TrendsQueryParams,
@@ -115,6 +117,30 @@ export const useSalespersonPerformance = (
         queryKey: ['analytics', 'salespersons', params ?? {}],
         queryFn: () => analyticsApi.getSalespersonPerformance(params),
         enabled: isAdmin && (options?.enabled ?? true),
+        ...ANALYTICS_QUERY_OPTIONS,
+    })
+}
+
+export const useCrossSelling = (
+    params?: CrossSellingQueryParams,
+    options?: AnalyticsHookOptions
+) => {
+    return useQuery({
+        queryKey: ['analytics', 'cross-selling', params ?? {}],
+        queryFn: () => analyticsApi.getCrossSelling(params),
+        enabled: options?.enabled ?? true,
+        ...ANALYTICS_QUERY_OPTIONS,
+    })
+}
+
+export const useInventoryAlerts = (
+    params?: InventoryAlertsQueryParams,
+    options?: AnalyticsHookOptions
+) => {
+    return useQuery({
+        queryKey: ['analytics', 'inventory-alerts', params ?? {}],
+        queryFn: () => analyticsApi.getInventoryAlerts(params),
+        enabled: options?.enabled ?? true,
         ...ANALYTICS_QUERY_OPTIONS,
     })
 }

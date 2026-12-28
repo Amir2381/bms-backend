@@ -5,9 +5,13 @@ import type {
     BranchFilterParams,
     CategoryPerformanceQueryParams,
     CategoryPerformanceResponse,
+    CrossSellingQueryParams,
+    CrossSellingResponse,
     DashboardData,
     DashboardQueryParams,
     ForecastQueryParams,
+    InventoryAlertResponse,
+    InventoryAlertsQueryParams,
     ProactiveInsightsResponse,
     RFMSegmentationResponse,
     RfmQueryParams,
@@ -82,6 +86,25 @@ export const analyticsApi = {
     ): Promise<SalespersonPerformanceResponse> => {
         const response = await api.get<SalespersonPerformanceResponse>(
             '/analytics/salespersons/performance',
+            { params: cleanParams(params) }
+        )
+        return response.data
+    },
+
+    getCrossSelling: async (
+        params?: CrossSellingQueryParams
+    ): Promise<CrossSellingResponse> => {
+        const response = await api.get<CrossSellingResponse>('/analytics/cross-selling', {
+            params: cleanParams(params),
+        })
+        return response.data
+    },
+
+    getInventoryAlerts: async (
+        params?: InventoryAlertsQueryParams
+    ): Promise<InventoryAlertResponse> => {
+        const response = await api.get<InventoryAlertResponse>(
+            '/analytics/inventory-alerts',
             { params: cleanParams(params) }
         )
         return response.data

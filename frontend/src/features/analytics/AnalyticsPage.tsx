@@ -1,5 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Building2, TrendingUp, UserCheck, Users } from 'lucide-react'
+import {
+    Building2,
+    PackageX,
+    ShoppingBag,
+    TrendingUp,
+    UserCheck,
+    Users,
+} from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { reportApi } from '@/services/reportApi'
 import {
@@ -9,10 +16,18 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ForecastTab } from './ForecastTab'
 import { RfmTab } from './RfmTab'
+import { CrossSellingTab } from './CrossSellingTab'
+import { InventoryRunRateTab } from './InventoryRunRateTab'
 import { BranchComparisonTab } from './BranchComparisonTab'
 import { SalespersonsTab } from './SalespersonsTab'
 
-type AnalyticsTab = 'forecast' | 'rfm' | 'branches' | 'salespersons'
+type AnalyticsTab =
+    | 'forecast'
+    | 'rfm'
+    | 'cross-selling'
+    | 'inventory'
+    | 'branches'
+    | 'salespersons'
 
 export const AnalyticsPage = () => {
     const user = useAuthStore((state) => state.user)
@@ -117,7 +132,7 @@ export const AnalyticsPage = () => {
                         تحلیل‌های پیشرفته (BI)
                     </h2>
                     <p className="text-sm text-muted-foreground mt-1">
-                        پیش‌بینی فروش، بخش‌بندی مشتریان (RFM)
+                        پیش‌بینی فروش، بخش‌بندی مشتریان (RFM)، تحلیل سبد خرید و پیش‌بینی اتمام موجودی
                         {isAdmin ? '، مقایسه شعب و ارزیابی عملکرد فروشندگان' : ''}
                     </p>
                 </div>
@@ -143,6 +158,16 @@ export const AnalyticsPage = () => {
                         بخش‌بندی مشتریان (RFM)
                     </TabsTrigger>
 
+                    <TabsTrigger value="cross-selling" className="gap-2">
+                        <ShoppingBag className="h-4 w-4" />
+                        تحلیل سبد خرید
+                    </TabsTrigger>
+
+                    <TabsTrigger value="inventory" className="gap-2">
+                        <PackageX className="h-4 w-4" />
+                        پیش‌بینی اتمام موجودی
+                    </TabsTrigger>
+
                     {isAdmin && (
                         <>
                             <TabsTrigger value="branches" className="gap-2">
@@ -164,6 +189,14 @@ export const AnalyticsPage = () => {
 
                 <TabsContent value="rfm" className="mt-0">
                     <RfmTab isActive={safeActiveTab === 'rfm'} />
+                </TabsContent>
+
+                <TabsContent value="cross-selling" className="mt-0">
+                    <CrossSellingTab isActive={safeActiveTab === 'cross-selling'} />
+                </TabsContent>
+
+                <TabsContent value="inventory" className="mt-0">
+                    <InventoryRunRateTab isActive={safeActiveTab === 'inventory'} />
                 </TabsContent>
 
                 {isAdmin && (

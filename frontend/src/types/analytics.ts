@@ -45,6 +45,16 @@ export interface RfmQueryParams extends BranchFilterParams {
     limit?: number
 }
 
+export interface CrossSellingQueryParams extends BranchFilterParams {
+    product_id?: number
+    limit_per_product?: number
+}
+
+export interface InventoryAlertsQueryParams extends BranchFilterParams {
+    days_threshold?: number
+    lookback_days?: number
+}
+
 export interface SummaryMetrics {
     total_sales: DecimalValue
     total_profit: DecimalValue
@@ -158,4 +168,32 @@ export interface SalespersonPerformanceItem {
 
 export interface SalespersonPerformanceResponse {
     salespersons: SalespersonPerformanceItem[]
+}
+
+export interface CrossSellRecommendation {
+    product_id: number
+    product_name: string
+    frequency: number
+}
+
+export interface ProductCrossSellItem {
+    product_id: number
+    product_name: string
+    recommendations: CrossSellRecommendation[]
+}
+
+export interface CrossSellingResponse {
+    items: ProductCrossSellItem[]
+}
+
+export interface InventoryAlertItem {
+    product_id: number
+    product_name: string
+    current_stock: number
+    daily_run_rate: DecimalValue
+    days_remaining: DecimalValue | null
+}
+
+export interface InventoryAlertResponse {
+    alerts: InventoryAlertItem[]
 }
