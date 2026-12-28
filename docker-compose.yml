@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   db:
     image: postgres:15-alpine
@@ -38,6 +36,7 @@ services:
       - DATABASE_URL=postgresql+psycopg://postgres:1122@db:5432/bms_db
       - REDIS_URL=redis://redis:6379/0
       - SECRET_KEY=super-secret-key-for-docker
+      - AI_API_KEY=${AI_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy
@@ -52,6 +51,8 @@ services:
     environment:
       - DATABASE_URL=postgresql+psycopg://postgres:1122@db:5432/bms_db
       - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=super-secret-key-for-docker
+      - AI_API_KEY=${AI_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy
@@ -66,11 +67,25 @@ services:
     environment:
       - DATABASE_URL=postgresql+psycopg://postgres:1122@db:5432/bms_db
       - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=super-secret-key-for-docker
+      - AI_API_KEY=${AI_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:80"
+    depends_on:
+      - app
+    restart: unless-stopped
 
 volumes:
   postgres_data:
