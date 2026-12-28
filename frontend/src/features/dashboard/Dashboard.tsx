@@ -22,7 +22,7 @@ import { useBranches } from '@/hooks/useBranches'
 import { reportApi } from '@/services/reportApi'
 import { useAuthStore } from '@/store/authStore'
 import type { TrendPeriod } from '@/types/analytics'
-import { formatCurrency, toNumber } from '@/utils/format'
+import { formatCurrency, formatReadableRial, toNumber } from '@/utils/format'
 import { ExportReportButton } from '@/components/ExportReportButton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -58,6 +58,9 @@ const buildRangeFromDays = (days: number): { startDate: string; endDate: string 
         endDate: toIsoDate(end),
     }
 }
+
+const isLargeRialAmount = (value: number | string | null | undefined): boolean =>
+    Math.abs(toNumber(value)) >= 10_000_000
 
 const DATE_PRESETS: Array<{ key: Exclude<DatePreset, 'custom'>; label: string }> = [
     { key: '7d', label: '۷ روز گذشته' },
@@ -335,9 +338,17 @@ export const Dashboard = () => {
                             <Banknote className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-xl font-bold tabular-nums">
-                                {formatCurrency(metrics.total_sales)}
+                            <div
+                                className="text-xl font-bold tabular-nums"
+                                title={formatCurrency(metrics.total_sales)}
+                            >
+                                {formatReadableRial(metrics.total_sales)}
                             </div>
+                            {isLargeRialAmount(metrics.total_sales) && (
+                                <p className="text-[11px] text-muted-foreground mt-1 tabular-nums truncate">
+                                    {formatCurrency(metrics.total_sales)}
+                                </p>
+                            )}
                         </CardContent>
                     </Card>
 
@@ -347,9 +358,17 @@ export const Dashboard = () => {
                             <TrendingUp className="h-4 w-4 text-emerald-600" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-xl font-bold text-emerald-600 tabular-nums">
-                                {formatCurrency(metrics.total_profit)}
+                            <div
+                                className="text-xl font-bold text-emerald-600 tabular-nums"
+                                title={formatCurrency(metrics.total_profit)}
+                            >
+                                {formatReadableRial(metrics.total_profit)}
                             </div>
+                            {isLargeRialAmount(metrics.total_profit) && (
+                                <p className="text-[11px] text-muted-foreground mt-1 tabular-nums truncate">
+                                    {formatCurrency(metrics.total_profit)}
+                                </p>
+                            )}
                             <p className="text-xs text-muted-foreground mt-1">
                                 حاشیه سود:{' '}
                                 {toNumber(metrics.profit_margin).toLocaleString('en-US', {
@@ -378,9 +397,17 @@ export const Dashboard = () => {
                             <Activity className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-xl font-bold tabular-nums">
-                                {formatCurrency(metrics.average_order_value)}
+                            <div
+                                className="text-xl font-bold tabular-nums"
+                                title={formatCurrency(metrics.average_order_value)}
+                            >
+                                {formatReadableRial(metrics.average_order_value)}
                             </div>
+                            {isLargeRialAmount(metrics.average_order_value) && (
+                                <p className="text-[11px] text-muted-foreground mt-1 tabular-nums truncate">
+                                    {formatCurrency(metrics.average_order_value)}
+                                </p>
+                            )}
                         </CardContent>
                     </Card>
 
@@ -390,9 +417,17 @@ export const Dashboard = () => {
                             <BarChart3 className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-xl font-bold tabular-nums">
-                                {formatCurrency(metrics.average_daily_sales)}
+                            <div
+                                className="text-xl font-bold tabular-nums"
+                                title={formatCurrency(metrics.average_daily_sales)}
+                            >
+                                {formatReadableRial(metrics.average_daily_sales)}
                             </div>
+                            {isLargeRialAmount(metrics.average_daily_sales) && (
+                                <p className="text-[11px] text-muted-foreground mt-1 tabular-nums truncate">
+                                    {formatCurrency(metrics.average_daily_sales)}
+                                </p>
+                            )}
                         </CardContent>
                     </Card>
 
@@ -416,17 +451,31 @@ export const Dashboard = () => {
                         <CardContent className="space-y-1">
                             <div className="flex items-center justify-between gap-2 text-sm">
                                 <span className="text-xs text-muted-foreground shrink-0">بیشترین:</span>
-                                <span className="font-bold text-slate-900 tabular-nums text-left">
+                                <span
+                                    className="font-bold text-slate-900 tabular-nums text-left truncate"
+                                    title={
+                                        metrics.highest_sale !== null
+                                            ? formatCurrency(metrics.highest_sale)
+                                            : undefined
+                                    }
+                                >
                                     {metrics.highest_sale !== null
-                                        ? formatCurrency(metrics.highest_sale)
+                                        ? formatReadableRial(metrics.highest_sale)
                                         : '-'}
                                 </span>
                             </div>
                             <div className="flex items-center justify-between gap-2 text-sm">
                                 <span className="text-xs text-muted-foreground shrink-0">کمترین:</span>
-                                <span className="font-semibold text-slate-700 tabular-nums text-left">
+                                <span
+                                    className="font-semibold text-slate-700 tabular-nums text-left truncate"
+                                    title={
+                                        metrics.lowest_sale !== null
+                                            ? formatCurrency(metrics.lowest_sale)
+                                            : undefined
+                                    }
+                                >
                                     {metrics.lowest_sale !== null
-                                        ? formatCurrency(metrics.lowest_sale)
+                                        ? formatReadableRial(metrics.lowest_sale)
                                         : '-'}
                                 </span>
                             </div>
@@ -439,9 +488,17 @@ export const Dashboard = () => {
                             <UserCheck className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-xl font-bold tabular-nums">
-                                {formatCurrency(metrics.average_clv)}
+                            <div
+                                className="text-xl font-bold tabular-nums"
+                                title={formatCurrency(metrics.average_clv)}
+                            >
+                                {formatReadableRial(metrics.average_clv)}
                             </div>
+                            {isLargeRialAmount(metrics.average_clv) && (
+                                <p className="text-[11px] text-muted-foreground mt-1 tabular-nums truncate">
+                                    {formatCurrency(metrics.average_clv)}
+                                </p>
+                            )}
                         </CardContent>
                     </Card>
                 </div>

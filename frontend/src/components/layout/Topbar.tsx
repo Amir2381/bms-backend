@@ -84,6 +84,7 @@ export const Topbar = () => {
 
     const isAdmin = user?.role === 'ADMIN'
     const [alertsOpen, setAlertsOpen] = useState(false)
+    const [userMenuOpen, setUserMenuOpen] = useState(false)
     const [markingId, setMarkingId] = useState<number | null>(null)
     const [logoutAllOpen, setLogoutAllOpen] = useState(false)
     const [isLoggingOutAll, setIsLoggingOutAll] = useState(false)
@@ -125,17 +126,27 @@ export const Topbar = () => {
         navigate('/alerts')
     }
 
+    const handleOpenLogoutAll = () => {
+        setUserMenuOpen(false)
+        window.requestAnimationFrame(() => {
+            setLogoutAllOpen(true)
+        })
+    }
+
     const handleLogout = async () => {
+        setUserMenuOpen(false)
         try {
             const refreshToken = localStorage.getItem('refresh_token')
             await api.post('/auth/logout', { refresh_token: refreshToken || null })
         } catch (error) {
             console.error('Logout failed on server', error)
         } finally {
-            queryClient.clear()
-            logout()
             toast.info('از سیستم خارج شدید')
-            navigate('/login')
+            window.requestAnimationFrame(() => {
+                queryClient.clear()
+                logout()
+                navigate('/login')
+            })
         }
     }
 
@@ -144,16 +155,19 @@ export const Topbar = () => {
         try {
             await api.post('/auth/logout-all')
             setLogoutAllOpen(false)
-            queryClient.clear()
-            logout()
+            setUserMenuOpen(false)
+            setIsLoggingOutAll(false)
             toast.success('از تمامی دستگاه‌ها با موفقیت خارج شدید')
-            navigate('/login')
+            window.requestAnimationFrame(() => {
+                queryClient.clear()
+                logout()
+                navigate('/login')
+            })
         } catch (error) {
+            setIsLoggingOutAll(false)
             toast.error(
                 getApiErrorMessage(error, 'خطا در خروج از همه دستگاه‌ها. لطفاً دوباره تلاش کنید.')
             )
-        } finally {
-            setIsLoggingOutAll(false)
         }
     }
 
@@ -304,7 +318,12 @@ export const Topbar = () => {
                     </p>
                 </div>
 
-                <DropdownMenu dir="rtl">
+                <DropdownMenu
+                    dir="rtl"
+                    modal={false}
+                    open={userMenuOpen}
+                    onOpenChange={setUserMenuOpen}
+                >
                     <DropdownMenuTrigger asChild>
                         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                             <Avatar className="h-10 w-10">
@@ -314,7 +333,7 @@ export const Topbar = () => {
                             </Avatar>
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-60" align="end" forceMount>
+                    <DropdownMenuContent className="w-60" align="end">
                         <DropdownMenuLabel className="font-normal">
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium leading-none">{user?.full_name}</p>
@@ -325,14 +344,20 @@ export const Topbar = () => {
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
-                            onClick={() => setLogoutAllOpen(true)}
+                            onSelect={(e) => {
+                                e.preventDefault()
+                                handleOpenLogoutAll()
+                            }}
                             className="text-amber-700 focus:text-amber-700 focus:bg-amber-50 cursor-pointer"
                         >
                             <ShieldAlert className="h-4 w-4" />
                             <span>خروج از همه دستگاه‌ها</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                            onClick={handleLogout}
+                            onSelect={(e) => {
+                                e.preventDefault()
+                                void handleLogout()
+                            }}
                             className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
                         >
                             <LogOut className="h-4 w-4" />
@@ -345,8 +370,8 @@ export const Topbar = () => {
             <AlertDialog
                 open={logoutAllOpen}
                 onOpenChange={(open) => {
-                    if (!open && !isLoggingOutAll) {
-                        setLogoutAllOpen(false)
+                    if (!isLoggingOutAll) {
+                        setLogoutAllOpen(open)
                     }
                 }}
             >

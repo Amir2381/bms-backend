@@ -77,7 +77,7 @@ export const ExportReportButton = ({
     const groupEntries = Object.entries(groupedOptions)
 
     return (
-        <DropdownMenu dir="rtl">
+        <DropdownMenu dir="rtl" modal={false}>
             <DropdownMenuTrigger asChild>
                 <Button
                     type="button"

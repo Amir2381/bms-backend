@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { NotFoundPage } from '@/components/NotFoundPage'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
@@ -23,6 +23,29 @@ import { DataImportPage } from '@/features/data-import/DataImportPage'
 import { useAuthStore } from '@/store/authStore'
 import { Toaster } from '@/components/ui/sonner'
 
+const PointerEventsGuard = () => {
+  const location = useLocation()
+
+  useEffect(() => {
+    const clearStrayPointerEvents = () => {
+      const hasOpenModal = Boolean(
+        document.querySelector(
+          '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]'
+        )
+      )
+      if (!hasOpenModal && document.body.style.pointerEvents === 'none') {
+        document.body.style.pointerEvents = ''
+      }
+    }
+
+    clearStrayPointerEvents()
+    const frameId = window.requestAnimationFrame(clearStrayPointerEvents)
+    return () => window.cancelAnimationFrame(frameId)
+  }, [location.pathname])
+
+  return null
+}
+
 function App() {
   const checkAuth = useAuthStore((state) => state.checkAuth)
   const isInitialized = useAuthStore((state) => state.isInitialized)
@@ -42,6 +65,7 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
+        <PointerEventsGuard />
         <Routes>
           <Route element={<PublicRoute />}>
             <Route path="/login" element={<Login />} />

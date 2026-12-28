@@ -8,6 +8,7 @@ import { useCreateProduct, useUpdateProduct } from '@/hooks/useProducts'
 import { useCategories } from '@/hooks/useCategories'
 import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage } from '@/utils/error'
+import { formatCurrency, formatReadableToman } from '@/utils/format'
 import {
     Dialog,
     DialogContent,
@@ -132,7 +133,7 @@ export const ProductFormDialog = ({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[460px]" dir="rtl">
+            <DialogContent className="sm:max-w-[500px]" dir="rtl">
                 <DialogHeader className="text-right sm:text-right">
                     <DialogTitle>
                         {isEditMode ? 'ویرایش محصول' : 'افزودن محصول جدید'}
@@ -160,7 +161,7 @@ export const ProductFormDialog = ({
                             )}
                         />
 
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <FormField
                                 control={form.control}
                                 name="price"
@@ -184,6 +185,12 @@ export const ProductFormDialog = ({
                                                 }
                                             />
                                         </FormControl>
+                                        {Number.isFinite(field.value) && field.value > 0 && (
+                                            <p className="text-xs text-muted-foreground tabular-nums leading-relaxed">
+                                                {formatCurrency(field.value)} (
+                                                {formatReadableToman(field.value)})
+                                            </p>
+                                        )}
                                         <FormMessage />
                                     </FormItem>
                                 )}
@@ -212,6 +219,12 @@ export const ProductFormDialog = ({
                                                 }
                                             />
                                         </FormControl>
+                                        {Number.isFinite(field.value) && field.value > 0 && (
+                                            <p className="text-xs text-muted-foreground tabular-nums leading-relaxed">
+                                                {formatCurrency(field.value)} (
+                                                {formatReadableToman(field.value)})
+                                            </p>
+                                        )}
                                         <FormMessage />
                                     </FormItem>
                                 )}
