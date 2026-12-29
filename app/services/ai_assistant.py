@@ -10,6 +10,7 @@ from app.services.analytics.types import SalesTrend, SummaryMetrics
 class AIAssistantService:
     def __init__(self) -> None:
         self.api_key = settings.ai_api_key
+        self.model = settings.ai_model
         self.client = (
             OpenAI(
                 api_key=self.api_key,
@@ -57,7 +58,7 @@ class AIAssistantService:
 
         try:
             response = self.client.chat.completions.create(
-                model="gemini-1.5-flash-latest",
+                model=self.model,
                 messages=[
                     {"role": "user", "content": prompt},
                 ],
@@ -91,7 +92,7 @@ class AIAssistantService:
 
         try:
             response = self.client.chat.completions.create(
-                model="gemini-1.5-flash-latest",
+                model=self.model,
                 messages=[
                     {"role": "user", "content": prompt},
                 ],

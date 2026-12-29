@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     ]
 
     ai_api_key: str | None = None
+    ai_model: str = "gemini-2.5-flash"
 
     model_config = SettingsConfigDict(
         env_file=".env",
