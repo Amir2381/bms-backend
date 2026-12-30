@@ -291,7 +291,7 @@ export const InventoryRunRateTab = ({ isActive }: InventoryRunRateTabProps) => {
                                 value={String(lookbackDays)}
                                 onValueChange={(value) => setLookbackDays(Number(value))}
                             >
-                                <SelectTrigger className="w-[140px] bg-white">
+                                <SelectTrigger className="w-[140px]">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -313,7 +313,7 @@ export const InventoryRunRateTab = ({ isActive }: InventoryRunRateTabProps) => {
                                     value={selectedBranchId}
                                     onValueChange={setSelectedBranchId}
                                 >
-                                    <SelectTrigger className="w-[180px] bg-white">
+                                    <SelectTrigger className="w-[180px]">
                                         <SelectValue placeholder="انتخاب شعبه" />
                                     </SelectTrigger>
                                     <SelectContent>

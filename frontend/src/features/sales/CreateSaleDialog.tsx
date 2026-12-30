@@ -277,7 +277,7 @@ export const CreateSaleDialog = ({
                                                                     }
                                                                 >
                                                                     <FormControl>
-                                                                        <SelectTrigger className="bg-white">
+                                                                        <SelectTrigger>
                                                                             <SelectValue placeholder="انتخاب محصول..." />
                                                                         </SelectTrigger>
                                                                     </FormControl>
@@ -315,7 +315,7 @@ export const CreateSaleDialog = ({
                                                                         min={1}
                                                                         step={1}
                                                                         dir="ltr"
-                                                                        className="bg-white text-left"
+                                                                        className="text-left"
                                                                         placeholder="مثلاً 1"
                                                                         onFocus={(e) => e.target.select()}
                                                                         value={

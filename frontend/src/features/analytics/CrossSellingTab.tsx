@@ -133,7 +133,7 @@ export const CrossSellingTab = ({ isActive }: CrossSellingTabProps) => {
                                     value={selectedBranchId}
                                     onValueChange={setSelectedBranchId}
                                 >
-                                    <SelectTrigger className="w-[180px] bg-white">
+                                    <SelectTrigger className="w-[180px]">
                                         <SelectValue placeholder="انتخاب شعبه" />
                                     </SelectTrigger>
                                     <SelectContent>

@@ -255,7 +255,7 @@ export const AIAssistantPage = () => {
                             value={selectedBranchId}
                             onValueChange={setSelectedBranchId}
                         >
-                            <SelectTrigger className="w-[200px] bg-white">
+                            <SelectTrigger className="w-[200px]">
                                 <SelectValue placeholder="انتخاب شعبه" />
                             </SelectTrigger>
                             <SelectContent>
@@ -492,7 +492,7 @@ export const AIAssistantPage = () => {
                                 onChange={(e) => setInputValue(e.target.value)}
                                 placeholder="سوال خود را درباره داده‌های فروش بنویسید..."
                                 disabled={sendChat.isPending}
-                                className="flex-1 bg-white"
+                                className="flex-1"
                             />
                             <Button
                                 type="submit"
