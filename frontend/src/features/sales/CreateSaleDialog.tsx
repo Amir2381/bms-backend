@@ -316,6 +316,8 @@ export const CreateSaleDialog = ({
                                                                         step={1}
                                                                         dir="ltr"
                                                                         className="bg-white text-left"
+                                                                        placeholder="مثلاً 1"
+                                                                        onFocus={(e) => e.target.select()}
                                                                         value={
                                                                             Number.isNaN(field.value)
                                                                                 ? ''

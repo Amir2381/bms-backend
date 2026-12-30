@@ -35,6 +35,13 @@ import {
     SelectValue,
 } from '@/components/ui/select'
 
+const parseFiniteNumber = (value: string): number | null => {
+    const trimmed = value.trim()
+    if (!trimmed) return null
+    const parsed = Number(trimmed)
+    return Number.isFinite(parsed) ? parsed : null
+}
+
 const productFormSchema = z.object({
     name: z
         .string()
@@ -42,15 +49,29 @@ const productFormSchema = z.object({
         .min(3, 'نام محصول باید حداقل ۳ کاراکتر باشد')
         .max(100, 'نام محصول نمی‌تواند بیشتر از ۱۰۰ کاراکتر باشد'),
     price: z
-        .number({ message: 'قیمت فروش باید عدد معتبر باشد' })
-        .gt(0, 'قیمت فروش باید بیشتر از ۰ باشد'),
+        .string()
+        .trim()
+        .min(1, 'وارد کردن قیمت فروش الزامی است')
+        .refine((val) => {
+            const parsed = parseFiniteNumber(val)
+            return parsed !== null && parsed > 0
+        }, 'قیمت فروش باید عدد معتبر و بیشتر از ۰ باشد'),
     cost_price: z
-        .number({ message: 'قیمت خرید باید عدد معتبر باشد' })
-        .min(0, 'قیمت خرید نمی‌تواند منفی باشد'),
+        .string()
+        .trim()
+        .refine((val) => {
+            if (val === '') return true
+            const parsed = parseFiniteNumber(val)
+            return parsed !== null && parsed >= 0
+        }, 'قیمت خرید باید عدد معتبر و غیرمنفی باشد'),
     stock: z
-        .number({ message: 'موجودی باید عدد معتبر باشد' })
-        .int('موجودی باید عدد صحیح باشد')
-        .min(0, 'موجودی نمی‌تواند منفی باشد'),
+        .string()
+        .trim()
+        .min(1, 'وارد کردن موجودی انبار الزامی است')
+        .refine((val) => {
+            const parsed = parseFiniteNumber(val)
+            return parsed !== null && Number.isInteger(parsed) && parsed >= 0
+        }, 'موجودی انبار باید عدد صحیح و غیرمنفی باشد'),
     category_id: z.number().nullable(),
 })
 
@@ -79,9 +100,9 @@ export const ProductFormDialog = ({
         resolver: zodResolver(productFormSchema),
         defaultValues: {
             name: '',
-            price: 0,
-            cost_price: 0,
-            stock: 0,
+            price: '',
+            cost_price: '',
+            stock: '',
             category_id: null,
         },
     })
@@ -92,17 +113,17 @@ export const ProductFormDialog = ({
         if (product) {
             form.reset({
                 name: product.name,
-                price: Number(product.price),
-                cost_price: Number(product.cost_price ?? 0),
-                stock: product.stock,
+                price: String(Number(product.price)),
+                cost_price: String(Number(product.cost_price ?? 0)),
+                stock: String(product.stock),
                 category_id: product.category_id ?? product.category?.id ?? null,
             })
         } else {
             form.reset({
                 name: '',
-                price: 0,
-                cost_price: 0,
-                stock: 0,
+                price: '',
+                cost_price: '',
+                stock: '',
                 category_id: null,
             })
         }
@@ -111,15 +132,23 @@ export const ProductFormDialog = ({
     const isSubmitting = createProduct.isPending || updateProduct.isPending
 
     const onSubmit = async (values: ProductFormValues) => {
+        const payload = {
+            name: values.name,
+            price: Number(values.price),
+            cost_price: values.cost_price === '' ? 0 : Number(values.cost_price),
+            stock: Number(values.stock),
+            category_id: values.category_id,
+        }
+
         try {
             if (isEditMode && product) {
                 await updateProduct.mutateAsync({
                     id: product.id,
-                    product: values,
+                    product: payload,
                 })
                 toast.success('محصول با موفقیت ویرایش شد')
             } else {
-                await createProduct.mutateAsync(values)
+                await createProduct.mutateAsync(payload)
                 toast.success('محصول جدید با موفقیت ثبت شد')
             }
             onOpenChange(false)
@@ -165,69 +194,67 @@ export const ProductFormDialog = ({
                             <FormField
                                 control={form.control}
                                 name="price"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>قیمت فروش (ریال)</FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                type="number"
-                                                step="any"
-                                                min={0}
-                                                dir="ltr"
-                                                className="text-left"
-                                                value={Number.isNaN(field.value) ? '' : field.value}
-                                                onChange={(e) =>
-                                                    field.onChange(
-                                                        e.target.value === ''
-                                                            ? Number.NaN
-                                                            : Number(e.target.value)
-                                                    )
-                                                }
-                                            />
-                                        </FormControl>
-                                        {Number.isFinite(field.value) && field.value > 0 && (
-                                            <p className="text-xs text-muted-foreground tabular-nums leading-relaxed">
-                                                {formatCurrency(field.value)} (
-                                                {formatReadableToman(field.value)})
-                                            </p>
-                                        )}
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
+                                render={({ field }) => {
+                                    const parsedPrice = parseFiniteNumber(field.value)
+
+                                    return (
+                                        <FormItem>
+                                            <FormLabel>قیمت فروش (ریال)</FormLabel>
+                                            <FormControl>
+                                                <Input
+                                                    type="number"
+                                                    step="any"
+                                                    min={0}
+                                                    dir="ltr"
+                                                    className="text-left"
+                                                    placeholder="مثلاً 250000000"
+                                                    onFocus={(e) => e.target.select()}
+                                                    {...field}
+                                                />
+                                            </FormControl>
+                                            {parsedPrice !== null && parsedPrice > 0 && (
+                                                <p className="text-xs text-muted-foreground tabular-nums leading-relaxed">
+                                                    {formatCurrency(parsedPrice)} (
+                                                    {formatReadableToman(parsedPrice)})
+                                                </p>
+                                            )}
+                                            <FormMessage />
+                                        </FormItem>
+                                    )
+                                }}
                             />
 
                             <FormField
                                 control={form.control}
                                 name="cost_price"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>قیمت خرید (ریال)</FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                type="number"
-                                                step="any"
-                                                min={0}
-                                                dir="ltr"
-                                                className="text-left"
-                                                value={Number.isNaN(field.value) ? '' : field.value}
-                                                onChange={(e) =>
-                                                    field.onChange(
-                                                        e.target.value === ''
-                                                            ? Number.NaN
-                                                            : Number(e.target.value)
-                                                    )
-                                                }
-                                            />
-                                        </FormControl>
-                                        {Number.isFinite(field.value) && field.value > 0 && (
-                                            <p className="text-xs text-muted-foreground tabular-nums leading-relaxed">
-                                                {formatCurrency(field.value)} (
-                                                {formatReadableToman(field.value)})
-                                            </p>
-                                        )}
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
+                                render={({ field }) => {
+                                    const parsedCostPrice = parseFiniteNumber(field.value)
+
+                                    return (
+                                        <FormItem>
+                                            <FormLabel>قیمت خرید (ریال)</FormLabel>
+                                            <FormControl>
+                                                <Input
+                                                    type="number"
+                                                    step="any"
+                                                    min={0}
+                                                    dir="ltr"
+                                                    className="text-left"
+                                                    placeholder="0 (اختیاری)"
+                                                    onFocus={(e) => e.target.select()}
+                                                    {...field}
+                                                />
+                                            </FormControl>
+                                            {parsedCostPrice !== null && parsedCostPrice > 0 && (
+                                                <p className="text-xs text-muted-foreground tabular-nums leading-relaxed">
+                                                    {formatCurrency(parsedCostPrice)} (
+                                                    {formatReadableToman(parsedCostPrice)})
+                                                </p>
+                                            )}
+                                            <FormMessage />
+                                        </FormItem>
+                                    )
+                                }}
                             />
                         </div>
 
@@ -244,14 +271,9 @@ export const ProductFormDialog = ({
                                             min={0}
                                             dir="ltr"
                                             className="text-left"
-                                            value={Number.isNaN(field.value) ? '' : field.value}
-                                            onChange={(e) =>
-                                                field.onChange(
-                                                    e.target.value === ''
-                                                        ? Number.NaN
-                                                        : Number(e.target.value)
-                                                )
-                                            }
+                                            placeholder="مثلاً 10"
+                                            onFocus={(e) => e.target.select()}
+                                            {...field}
                                         />
                                     </FormControl>
                                     <FormMessage />
